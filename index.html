@@ -38,6 +38,10 @@ nav a.on{color:#e60012;font-weight:700}nav a b{display:block;font-size:20px}
 
 <section id="t-add" class="tab on">
  <div class="card">
+  <button class="sec" style="margin-top:0" onclick="$('cam').click()">📷 拍攝/選擇單據自動填入</button>
+  <input type="file" id="cam" accept="image/*" capture="environment" style="display:none" onchange="scan(this)">
+  <div class="sm" id="ocrst" style="margin-top:6px">拍照後會自動辨識日期、商店、金額(首次需下載日文辨識資料,約數 MB,需要網路)。請務必核對結果。</div>
+  <details id="ocrbox" style="display:none"><summary class="sm">查看辨識原文</summary><pre id="ocrtxt" class="sm" style="white-space:pre-wrap"></pre></details>
   <label>日期</label><input type="date" id="date">
   <label>商店名稱</label><input id="store" placeholder="例:Bic Camera 新宿" list="stores"><datalist id="stores"></datalist>
   <label>商品名稱</label><input id="name" placeholder="例:藥妝、相機">
@@ -107,6 +111,49 @@ document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{
  render();
 });
 
+let tessP=null;
+function loadTess(){
+ return tessP=tessP||new Promise((ok,ng)=>{const sc=document.createElement('script');
+  sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=ok;sc.onerror=()=>{tessP=null;ng(new Error('無法載入辨識元件,請確認網路'))};document.head.appendChild(sc)});
+}
+function shrink(file){
+ return new Promise((ok,ng)=>{const im=new Image(),u=URL.createObjectURL(file);
+  im.onload=()=>{const m=2000,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');
+   c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.3)';x.drawImage(im,0,0,c.width,c.height);
+   URL.revokeObjectURL(u);ok(c)};im.onerror=()=>ng(new Error('無法讀取圖片'));im.src=u});
+}
+function parseReceipt(raw){
+ const t=raw.replace(/([\u3000-\u9fff\uff00-\uffef])[ \t]+(?=[\u3000-\u9fff\uff00-\uffef])/g,'$1').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+ const lines=t.split(/\n/).map(l=>l.trim()).filter(Boolean),out={};
+ let m=t.match(/(20\d\d)\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/);
+ if(m)out.date=`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+ const num=l=>(l.match(/\d[\d,，.]*\d|\d/g)||[]).map(x=>+x.replace(/[,，.]/g,'')).filter(n=>n>=10&&n<10000000);
+ let cand=[];
+ lines.forEach(l=>{if(/合計|合\s*計|お買上|総計|税込|ご請求|請求/.test(l)&&!/小計|消費税|内税|外税額|お預|釣|お釣/.test(l))cand=cand.concat(num(l))});
+ if(!cand.length)lines.forEach(l=>{if(/[¥￥円]/.test(l)&&!/釣|預|消費税/.test(l))cand=cand.concat(num(l))});
+ if(cand.length)out.price=Math.max(...cand);
+ const only8=/軽減|8\s*%/.test(t)&&!/10\s*%/.test(t);out.rate=only8?8:10;
+ const sn=lines.slice(0,6).filter(l=>/[\u3040-\u9fffA-Za-z]{2,}/.test(l)&&!/領収|レシート|電話|TEL|〒|http/i.test(l)&&!/\d{3}[-ー]\d{3,4}/.test(l));
+ if(sn.length)out.store=sn[0].replace(/[^\u3040-\u9fffA-Za-z0-9 ・\-]/g,'').trim();
+ return out;
+}
+async function scan(el){
+ const f=el.files[0];if(!f)return;const st=$('ocrst');
+ try{
+  st.textContent='載入辨識元件…';await loadTess();
+  const img=await shrink(f);
+  const w=await Tesseract.createWorker('jpn+eng',1,{logger:m=>{if(m.status)st.textContent='辨識中:'+m.status+' '+Math.round((m.progress||0)*100)+'%'}});
+  const {data}=await w.recognize(img);await w.terminate();
+  $('ocrtxt').textContent=data.text;$('ocrbox').style.display='block';
+  const r=parseReceipt(data.text),got=[];
+  if(r.date){$('date').value=r.date;got.push('日期')}
+  if(r.store){$('store').value=r.store;got.push('商店')}
+  if(r.price){$('price').value=r.price;$('qty').value=1;$('incl').value='1';got.push('金額(含稅)')}
+  $('rate').value=r.rate;
+  st.textContent=got.length?'已填入:'+got.join('、')+'。請核對,並自行輸入商品名稱。':'未能辨識出資料,請重拍或手動輸入(可查看辨識原文)。';
+ }catch(e){st.textContent='辨識失敗:'+e.message}
+ el.value='';
+}
 function add(){
  const price=+$('price').value, qty=+$('qty').value||1;
  if(!$('store').value.trim()||!price){alert('請填寫商店與金額');return}
