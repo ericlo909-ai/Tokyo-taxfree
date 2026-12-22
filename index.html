@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="東京退稅">
+<meta name="theme-color" content="#e60012">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23e60012'/%3E%3Ccircle cx='50' cy='50' r='24' fill='white'/%3E%3C/svg%3E">
+<title>東京購物退稅</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC",sans-serif;background:#f2f2f7;color:#111;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{background:#e60012;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;font-size:20px;font-weight:700}
+main{padding:12px;max-width:600px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+label{display:block;font-size:13px;color:#666;margin:10px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size:16px;background:#fff}
+button{border:0;border-radius:10px;padding:12px;font-size:16px;font-weight:600;background:#e60012;color:#fff;width:100%;margin-top:14px}
+button.sec{background:#e5e5ea;color:#111}
+.row{display:flex;gap:8px}.row>*{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fffd;backdrop-filter:blur(10px);border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:10px 0;font-size:12px;color:#888}
+nav a.on{color:#e60012;font-weight:700}nav a b{display:block;font-size:20px}
+.big{font-size:30px;font-weight:800;color:#e60012}
+.sm{font-size:13px;color:#666}
+.item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
+.item:last-child{border:0}
+.ok{color:#1a8f3c;font-weight:700}.no{color:#c77700;font-weight:700}
+.del{background:none;color:#c00;width:auto;padding:0 6px;margin:0;font-size:18px}
+.tab{display:none}.tab.on{display:block}
+</style>
+</head>
+<body>
+<header>🗼 東京購物退稅</header>
+<main>
+
+<section id="t-add" class="tab on">
+ <div class="card">
+  <label>日期</label><input type="date" id="date">
+  <label>商店名稱</label><input id="store" placeholder="例:Bic Camera 新宿" list="stores"><datalist id="stores"></datalist>
+  <label>商品名稱</label><input id="name" placeholder="例:藥妝、相機">
+  <div class="row">
+   <div><label>金額(日圓)</label><input id="price" type="number" inputmode="numeric" placeholder="0"></div>
+   <div><label>數量</label><input id="qty" type="number" inputmode="numeric" value="1"></div>
+  </div>
+  <div class="row">
+   <div><label>價格類型</label><select id="incl"><option value="0">未稅</option><option value="1">含稅</option></select></div>
+   <div><label>稅率</label><select id="rate"><option value="10">10%</option><option value="8">8%(食品)</option></select></div>
+  </div>
+  <label>退稅公司</label><select id="co" onchange="$('conote').textContent=NOTE[this.value]"></select><div class="sm" id="conote"></div>
+  <label>類別</label>
+  <select id="cat"><option value="gen">一般品(服飾、電器、包包)</option><option value="con">消耗品(藥妝、食品、零食)</option></select>
+  <button onclick="add()">＋ 新增購物紀錄</button>
+ </div>
+</section>
+
+<section id="t-list" class="tab"><div id="list"></div></section>
+
+<section id="t-tax" class="tab">
+ <div class="card"><div class="sm">預估可退稅總額</div><div class="big" id="sumRefund">¥0</div><div class="sm" id="sumTwd"></div>
+ <div class="sm" id="sumInfo" style="margin-top:6px"></div></div>
+ <div id="groups"></div>
+ <div class="card sm">📌 退稅提醒:隨身攜帶<b>護照</b>與收據;退稅資格以店家當日、同店未稅合計是否達 ¥5,000 判斷。日本 2026 年 11 月起改為「出境時於機場/海關辦理退款」制度,實際規定與手續費請以店家與機場公告為準。</div>
+</section>
+
+<section id="t-set" class="tab">
+ <div class="card">
+  <label>匯率:1 日圓 = ? 台幣</label><input id="fx" type="number" step="0.0001" inputmode="decimal">
+  <div class="sm" style="margin-top:10px">各退稅公司手續費率(%)— 為常見參考值,實際依店家/收款方式而異,請自行修改</div><div id="fees"></div>
+  <label>免稅門檻(日圓,未稅)</label><input id="thr" type="number" inputmode="numeric">
+  <button onclick="saveSet()">儲存設定</button>
+  <button class="sec" onclick="exportCsv()">匯出 CSV</button>
+  <button class="sec" onclick="if(confirm('確定清除所有資料?')){D.items=[];save();render()}">清除所有資料</button>
+ </div>
+ <div class="card sm">資料只儲存在這支手機的瀏覽器中。用 Safari 開啟 → 分享 → 「加入主畫面」即可像 App 一樣使用。</div>
+</section>
+</main>
+
+<nav>
+ <a class="on" data-t="add"><b>✏️</b>新增</a>
+ <a data-t="list"><b>🧾</b>紀錄</a>
+ <a data-t="tax"><b>💴</b>退稅</a>
+ <a data-t="set"><b>⚙️</b>設定</a>
+</nav>
+
+<script>
+const K='jp-tax-free';
+const CO=['J-TaxRefund','Global Blue','JPrefund','PIE VAT','Ocean','其他/店內櫃檯'];
+const DEF_FEE=[0.33,1.55,1.5,1.5,0.5,0];
+const NOTE=['網頁操作、免裝 App;唐吉訶德/BicCamera 多為 0%、松本清約 0.33%、UNIQLO/GU 約 1%;支援機場領現與退卡','百貨精品為主,約 1.55%~2.3%;支援現金與退卡,羽田/那霸領現受限','網頁操作;AEON 約 1.5%、阿卡將約 1.1%;機場領現需先註冊,留意匯款費','需下載 App;三井 Outlet/LaLaport 約 1.5%;不提供機場領現,退回卡片或電子帳戶','網頁操作;山田電機 LABI 部分 0%、Animate 約 2.1%;留意提領費(如最低 ¥180)','手續費依店家公告'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=JSON.parse(localStorage.getItem(K)||'null')||{items:[],fx:0.21,fees:{},thr:5000};
+D.fees=D.fees||{};
+if(!D.v2){D.fees={};CO.forEach((c,i)=>D.fees[i]=DEF_FEE[i]);D.v2=1;}
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.setItem(K,JSON.stringify(D));
+const yen=n=>'¥'+Math.round(n).toLocaleString();
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+$('date').value=today();
+$('co').innerHTML=CO.map((c,i)=>`<option value="${i}">${c}</option>`).join('');
+
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{
+ document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x===a));
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+a.dataset.t));
+ render();
+});
+
+function add(){
+ const price=+$('price').value, qty=+$('qty').value||1;
+ if(!$('store').value.trim()||!price){alert('請填寫商店與金額');return}
+ const rate=+$('rate').value;
+ let sub=price*qty; if($('incl').value==='1') sub=sub/(1+rate/100);
+ D.items.push({id:Date.now(),date:$('date').value,store:$('store').value.trim(),name:$('name').value.trim()||'(未命名)',
+  cat:$('cat').value,co:+$('co').value,pre:Math.round(sub),rate,refunded:false});
+ save();$('name').value='';$('price').value='';$('qty').value=1;
+ render();alert('已新增 ✔');
+}
+function del(id){D.items=D.items.filter(i=>i.id!==id);save();render()}
+function toggle(idx){
+ const g=groups()[idx];
+ const v=!g.items.every(i=>i.refunded);
+ g.items.forEach(i=>i.refunded=v);save();render();
+}
+function groups(){
+ const m={};
+ D.items.forEach(i=>{const k=i.date+'|'+i.store;(m[k]=m[k]||{key:k,date:i.date,store:i.store,co:i.co||0,items:[]}).items.push(i)});
+ return Object.values(m).sort((a,b)=>b.date.localeCompare(a.date)).map(g=>{
+  g.pre=g.items.reduce((s,i)=>s+i.pre,0);
+  g.eligible=g.pre>=D.thr;
+  g.tax=g.items.reduce((s,i)=>s+i.pre*i.rate/100,0);
+  g.fee=+D.fees[g.co]||0;
+  g.refund=g.eligible?g.tax*(1-g.fee/100):0;
+  return g});
+}
+function render(){
+ $('stores').innerHTML=[...new Set(D.items.map(i=>i.store))].map(s=>`<option value="${esc(s)}">`).join('');
+ const G=groups();
+ $('list').innerHTML=G.length?G.map(g=>`<div class="card"><b>${esc(g.store)}</b> <span class="sm">${g.date}</span>
+  ${g.items.map(i=>`<div class="item"><span>${esc(i.name)}<br><span class="sm">${i.cat==='con'?'消耗品':'一般品'} · ${i.rate}%</span></span>
+  <span>${yen(i.pre)}<button class="del" onclick="del(${i.id})">🗑</button></span></div>`).join('')}
+  <div class="sm" style="margin-top:6px">未稅小計 ${yen(g.pre)}</div></div>`).join(''):'<div class="card sm">尚無紀錄</div>';
+
+ const tot=G.reduce((s,g)=>s+g.refund,0), spent=G.reduce((s,g)=>s+g.pre,0);
+ const done=G.filter(g=>g.items.every(i=>i.refunded)).reduce((s,g)=>s+g.refund,0);
+ $('sumRefund').textContent=yen(tot);
+ $('sumTwd').textContent='≈ NT$'+Math.round(tot*D.fx).toLocaleString()+`(匯率 ${D.fx})`;
+ $('sumInfo').textContent=`未稅消費 ${yen(spent)}(≈ NT$${Math.round(spent*D.fx).toLocaleString()}) · 已退 ${yen(done)}`;
+ $('groups').innerHTML=G.map(g=>{
+  const need=Math.max(0,D.thr-g.pre), d=g.items.every(i=>i.refunded);
+  return `<div class="card"><div class="item"><b>${esc(g.store)}</b><span class="sm">${g.date}</span></div>
+  <div class="item"><span>未稅合計</span><span>${yen(g.pre)}</span></div>
+  <div class="item"><span>退稅公司</span><span>${CO[g.co]}(${g.fee}%)</span></div>
+  <div class="item"><span>狀態</span><span class="${g.eligible?'ok':'no'}">${g.eligible?'✔ 可退稅':'尚差 '+yen(need)+' 達門檻'}</span></div>
+  ${g.eligible?`<div class="item"><span>預估退稅</span><b>${yen(g.refund)}</b></div>
+  <button class="${d?'sec':''}" onclick="toggle(${G.indexOf(g)})">${d?'已退稅 ✔(點擊取消)':'標記為已退稅'}</button>`:''}</div>`}).join('');
+ $('fx').value=D.fx;if(!$('fees').children.length)$('fees').innerHTML=CO.map((c,i)=>`<label>${c}</label><input type="number" step="0.1" inputmode="decimal" data-i="${i}" value="${D.fees[i]||0}">`).join('');$('thr').value=D.thr;
+}
+function saveSet(){D.fx=+$('fx').value||0.21;$('fees').querySelectorAll('input').forEach(e=>D.fees[e.dataset.i]=+e.value||0);D.thr=+$('thr').value||5000;save();render();alert('已儲存')}
+function exportCsv(){
+ const r=[['日期','商店','商品','類別','未稅日圓','稅率','已退稅']].concat(D.items.map(i=>[i.date,i.store,i.name,i.cat==='con'?'消耗品':'一般品',i.pre,i.rate,i.refunded?'是':'否']));
+ const b=new Blob(['\ufeff'+r.map(x=>x.map(c=>`"${c}"`).join(',')).join('\n')],{type:'text/csv'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='japan-shopping.csv';a.click();
+}
+$('conote').textContent=NOTE[0];
+render();
+</script>
+</body>
+</html>
