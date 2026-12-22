@@ -115,7 +115,7 @@ document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{
  render();
 });
 
-let tessP=null;
+let tessP=null,scanMix=null;
 function loadTess(){
  return tessP=tessP||new Promise((ok,ng)=>{const sc=document.createElement('script');
   sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=ok;sc.onerror=()=>{tessP=null;ng(new Error('無法載入辨識元件,請確認網路'))};document.head.appendChild(sc)});
@@ -123,23 +123,52 @@ function loadTess(){
 function shrink(file){
  return new Promise((ok,ng)=>{const im=new Image(),u=URL.createObjectURL(file);
   im.onload=()=>{const m=2000,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');
-   c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.3)';x.drawImage(im,0,0,c.width,c.height);
-   URL.revokeObjectURL(u);ok(c)};im.onerror=()=>ng(new Error('無法讀取圖片'));im.src=u});
+   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
+   URL.revokeObjectURL(u);
+   try{const d=x.getImageData(0,0,c.width,c.height),a=d.data,h=new Array(256).fill(0);
+    for(let i=0;i<a.length;i+=4){const g=Math.round(.299*a[i]+.587*a[i+1]+.114*a[i+2]);a[i]=g;h[g]++}
+    const n=c.width*c.height;let lo=0,hi=255,s=0;while(lo<255&&(s+=h[lo])<n*.02)lo++;s=0;while(hi>0&&(s+=h[hi])<n*.02)hi--;
+    const sc=255/Math.max(1,hi-lo);for(let i=0;i<a.length;i+=4){const v=Math.max(0,Math.min(255,(a[i]-lo)*sc));a[i]=a[i+1]=a[i+2]=v}
+    x.putImageData(d,0,0)}catch(e){}
+   ok(c)};im.onerror=()=>ng(new Error('無法讀取圖片'));im.src=u});
 }
 function parseReceipt(raw){
- const t=raw.replace(/([\u3000-\u9fff\uff00-\uffef])[ \t]+(?=[\u3000-\u9fff\uff00-\uffef])/g,'$1').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+ const t=raw.replace(/([\u3000-\u9fff\uff00-\uffef])[ \t]+(?=[\u3000-\u9fff\uff00-\uffef])/g,'$1').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/(\d)[,，.]\s+(\d)/g,'$1,$2');
  const lines=t.split(/\n/).map(l=>l.trim()).filter(Boolean),out={};
- let m=t.match(/(20\d\d)\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/);
- if(m)out.date=`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
- const num=l=>(l.match(/\d[\d,，.]*\d|\d/g)||[]).map(x=>+x.replace(/[,，.]/g,'')).filter(n=>n>=10&&n<10000000);
- let cand=[];
- lines.forEach(l=>{if(/合計|合\s*計|お買上|総計|税込|ご請求|請求/.test(l)&&!/小計|消費税|内税|外税額|お預|釣|お釣/.test(l))cand=cand.concat(num(l))});
- if(!cand.length)lines.forEach(l=>{if(/[¥￥円]/.test(l)&&!/釣|預|消費税/.test(l))cand=cand.concat(num(l))});
- if(cand.length)out.price=Math.max(...cand);
- const only8=/軽減|8\s*%/.test(t)&&!/10\s*%/.test(t);out.rate=only8?8:10;
- const sn=lines.slice(0,6).filter(l=>/[\u3040-\u9fffA-Za-z]{2,}/.test(l)&&!/領収|レシート|電話|TEL|〒|http/i.test(l)&&!/\d{3}[-ー]\d{3,4}/.test(l));
- if(sn.length)out.store=sn[0].replace(/[^\u3040-\u9fffA-Za-z0-9 ・\-]/g,'').trim();
+ const skipDate=/期間|対象期間|まで|[~〜～へご]\s*20\d\d|キャンペーン|有効/;
+ for(const l of lines){if(skipDate.test(l))continue;
+  const m=l.match(/(20\d\d)\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/);
+  if(m&&+m[2]>=1&&+m[2]<=12&&+m[3]>=1&&+m[3]<=31){out.date=`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;out.dateStrong=1;break}}
+ if(!out.date)for(const l of lines){const m=l.match(/\b(20\d\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{4,}/);if(m){out.date=`${m[1]}-${m[2]}-${m[3]}`;break}}
+ const num=l=>(l.match(/\d[\d,]*\d|\d/g)||[]).map(x=>+x.replace(/,/g,'')).filter(n=>n>=1&&n<10000000);
+ const lastNum=l=>{const a=num(l);return a.length?a[a.length-1]:null};
+ let totals=[];
+ lines.forEach(l=>{if(/合\s*計|お買上げ?計|総計|ご請求/.test(l)&&!/小計|消費税|対象|内税|外税|預|釣/.test(l)){const n=lastNum(l);if(n)totals.push(n)}});
+ if(!totals.length)lines.forEach(l=>{if(/税込/.test(l)&&!/円以上|以上/.test(l)){const n=lastNum(l);if(n)totals.push(n)}});
+ if(!totals.length)lines.forEach(l=>{if(/小計/.test(l)){const n=lastNum(l);if(n)totals.push(n)}});
+ if(totals.length)out.price=Math.max(...totals);
+ let a10=null,a8=null;
+ lines.forEach(l=>{if(/内消費税|内税|消費税等/.test(l))return;
+  if(/10\s*%\s*対象|10\s*%対象/.test(l))a10=lastNum(l);
+  else if(/8\s*%\s*対象|軽減税率|軽減/.test(l)&&!/\d{3,}.*軽$/.test(l)&&!/・/.test(l))a8=lastNum(l)});
+ if(out.price){if(a10!=null&&a8==null)a8=out.price-a10;if(a8!=null&&a10==null)a10=out.price-a8}
+ if(out.price&&a10!=null&&a8!=null&&a10>=0&&a8>=0&&Math.abs(a10+a8-out.price)<=1&&a10>0&&a8>0)out.mix={a10,a8};
+ out.rate=out.mix?10:(/軽減|8\s*%/.test(t)&&!/10\s*%/.test(t)?8:10);
+ const bad=/領収|レシート|電話|TEL|〒|http|登録番号|適格|担当|レジ|No[:：]/i;
+ let sn=lines.slice(0,10).find(l=>/店|支店|店舗|ストア|モール/.test(l)&&/[\u3040-\u9fff]{3,}/.test(l)&&!bad.test(l)&&!/\d{3}[-ー]\d{3,4}/.test(l));
+ if(!sn)sn=lines.slice(0,10).find(l=>/[\u30a0-\u30ff\u4e00-\u9fff]{4,}/.test(l)&&!bad.test(l)&&!/\d{3}[-ー]\d{3,4}/.test(l));
+ if(sn)out.store=sn.replace(/[^\u3040-\u9fffA-Za-z0-9 ・\-]/g,'').replace(/\s+/g,' ').trim();
+ const stop=/小計|合計|対象|消費税|預|釣|ポイント|キャンペーン|領収|TEL|税込|適格|登録|レジ|担当|クレジット|現金|点数|番号/;
+ const items=lines.filter(l=>/^[・･•\-ー*※]/.test(l)||/(?:[¥￥\\*#4~]\s*)?\d[\d,]{2,}\s*(軽)?$/.test(l)).filter(l=>!stop.test(l)&&/[\u3040-\u9fff]/.test(l)&&!/〒|TEL|\d{2,4}-\d{2,4}-\d{3,4}/.test(l))
+  .map(l=>l.replace(/^[・･•\-ー*※\s]+/,'').replace(/\s*(?:[¥￥\\*#4~]\s*)?[\d,]{3,}\s*軽?\s*$/,'').replace(/\s*約\s*$/,'').trim()).filter(x=>x.length>=2);
+ if(items.length)out.name=items[0]+(items.length>1?` 等${items.length}項`:'');
+ if(/薬|医薬|化粧|美容|スキンケア|サプリ|食|菓|茶|飴|ミルク|ドリンク|飲料|ビタミン/.test(t))out.cat='con';
  return out;
+}
+function mergeReceipts(rs){
+ const o={};
+ rs.forEach(r=>{for(const k in r){if(k==='date'){if(!o.date||(r.dateStrong&&!o.dateStrong)){o.date=r.date;o.dateStrong=r.dateStrong}}else if(o[k]==null||o[k]==='')o[k]=r[k]}});
+ return o;
 }
 async function scan(el){
  const f=el.files[0];if(!f)return;const st=$('ocrst');
@@ -147,14 +176,19 @@ async function scan(el){
   st.textContent='載入辨識元件…';await loadTess();
   const img=await shrink(f);
   const w=await Tesseract.createWorker('jpn+eng',1,{logger:m=>{if(m.status)st.textContent='辨識中:'+m.status+' '+Math.round((m.progress||0)*100)+'%'}});
-  const {data}=await w.recognize(img);await w.terminate();
-  $('ocrtxt').textContent=data.text;$('ocrbox').style.display='block';
-  const r=parseReceipt(data.text),got=[];
+  const texts=[];
+  for(const mode of ['6','4']){await w.setParameters({tessedit_pageseg_mode:mode,preserve_interword_spaces:'1'});const {data}=await w.recognize(img);texts.push(data.text)}
+  await w.terminate();
+  $('ocrtxt').textContent=texts.join('\n=====\n');$('ocrbox').style.display='block';
+  const r=mergeReceipts(texts.map(parseReceipt)),got=[];
   if(r.date){$('date').value=r.date;got.push('日期')}
   if(r.store){$('store').value=r.store;got.push('商店')}
+  if(r.name){$('name').value=r.name;got.push('商品')}
   if(r.price){$('price').value=r.price;$('qty').value=1;$('incl').value='1';got.push('金額(含稅)')}
-  $('rate').value=r.rate;
-  st.textContent=got.length?'已填入:'+got.join('、')+'。請核對,並自行輸入商品名稱。':'未能辨識出資料,請重拍或手動輸入(可查看辨識原文)。';
+  if(r.cat)$('cat').value=r.cat;
+  $('rate').value=r.rate;scanMix=r.mix?{total:r.price,a10:r.mix.a10,a8:r.mix.a8}:null;
+  if(scanMix)got.push('10%/8%稅率拆分');
+  st.textContent=got.length?'已填入:'+got.join('、')+'。請核對後再新增。':'未能辨識出資料,請重拍或手動輸入(可查看辨識原文)。';
  }catch(e){st.textContent='辨識失敗:'+e.message}
  el.value='';
 }
@@ -162,9 +196,15 @@ function add(){
  const price=+$('price').value, qty=+$('qty').value||1;
  if(!$('store').value.trim()||!price){alert('請填寫商店與金額');return}
  const rate=+$('rate').value;
- let sub=price*qty; if($('incl').value==='1') sub=sub/(1+rate/100);
- D.items.push({id:Date.now(),date:$('date').value,store:$('store').value.trim(),name:$('name').value.trim()||'(未命名)',
-  cat:$('cat').value,co:+$('co').value,pre:Math.round(sub),rate,refunded:false});
+ const base={date:$('date').value,store:$('store').value.trim(),name:$('name').value.trim()||'(未命名)',cat:$('cat').value,co:+$('co').value,refunded:false};
+ if(scanMix&&$('incl').value==='1'&&Math.abs(price*qty-scanMix.total)<1){
+  D.items.push({...base,id:Date.now(),name:base.name+'(10%)',pre:Math.round(scanMix.a10/1.1),rate:10});
+  D.items.push({...base,id:Date.now()+1,name:base.name+'(8%)',pre:Math.round(scanMix.a8/1.08),rate:8});
+ }else{
+  let sub=price*qty; if($('incl').value==='1') sub=sub/(1+rate/100);
+  D.items.push({...base,id:Date.now(),pre:Math.round(sub),rate});
+ }
+ scanMix=null;
  save();$('name').value='';$('price').value='';$('qty').value=1;
  render();alert('已新增 ✔');
 }
