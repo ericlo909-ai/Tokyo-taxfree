@@ -38,8 +38,12 @@ nav a.on{color:#e60012;font-weight:700}nav a b{display:block;font-size:20px}
 
 <section id="t-add" class="tab on">
  <div class="card">
-  <button class="sec" style="margin-top:0" onclick="$('cam').click()">📷 拍攝/選擇單據自動填入</button>
+  <div class="row">
+   <button class="sec" style="margin-top:0" onclick="$('cam').click()">📷 拍攝單據</button>
+   <button class="sec" style="margin-top:0" onclick="$('pick').click()">🖼 從相簿選擇</button>
+  </div>
   <input type="file" id="cam" accept="image/*" capture="environment" style="display:none" onchange="scan(this)">
+  <input type="file" id="pick" accept="image/*" style="display:none" onchange="scan(this)">
   <div class="sm" id="ocrst" style="margin-top:6px">拍照後會自動辨識日期、商店、金額(首次需下載日文辨識資料,約數 MB,需要網路)。請務必核對結果。</div>
   <details id="ocrbox" style="display:none"><summary class="sm">查看辨識原文</summary><pre id="ocrtxt" class="sm" style="white-space:pre-wrap"></pre></details>
   <label>日期</label><input type="date" id="date">
