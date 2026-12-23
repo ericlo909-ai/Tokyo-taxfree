@@ -1,53 +1,208 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="general">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="東京退稅">
-<meta name="theme-color" content="#e60012">
+<meta name="apple-mobile-web-app-title" content="東京退稅仔">
+<meta name="theme-color" id="metaTheme" content="#38bdf8">
+<meta name="description" content="2026日本東京退稅新制專用助手：日本東京退稅仔陪伴、OCR收據掃描、亞洲12幣別12小時即時匯率、含稅與未稅手續費雙對比。">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<title>東京購物退稅助手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<title>日本東京退稅仔 — 2026東京購物退稅助手</title>
 <style>
+/* ===== Design Tokens & 3 Switchable IP Themes ===== */
 :root{
- --red:#e60012;--red-dk:#c4000f;--bg:#f2f2f7;--card:#fff;--txt:#111;--sub:#636366;--line:#e5e5ea;
- --ok:#1a8f3c;--warn:#c77700;--err:#d92d20;--blue:#007aff;--chip:#f2f2f7;
+ --font-display:"Zen Maru Gothic","Hiragino Maru Gothic ProN","PingFang TC",-apple-system,sans-serif;
+ --font-body:"Noto Sans TC","PingFang TC",-apple-system,sans-serif;
+ --red:#e60012;--accent:#e60012;--accent-soft:#ffe6e9;--accent-ring:#ffb3bc;
+ --hero-bg:linear-gradient(180deg,#2bb3f3 0%,#6cd2ff 54%,#d8f3ff 100%);
+ --hero-txt:#0b2c4a;--hero-pill-bg:#ffffffcc;--hero-pill-txt:#0b3b60;
+ --bg:#eff7fc;--card:#ffffff;--txt:#16202a;--sub:#5e6c78;--line:#e4edf3;
+ --ok:#15803d;--warn:#b45309;--err:#dc2626;--blue:#0284c7;--chip:#f2f6fa;
+ --shadow:0 4px 16px rgba(15,40,70,.06);
+ --tile1-bg:#e0f4ff;--tile1-bd:#7dd3fc;--tile1-tx:#0369a1;
+ --tile2-bg:#fef3c7;--tile2-bd:#fcd34d;--tile2-tx:#92400e;
+ --tile3-bg:#fce7f3;--tile3-bd:#f9a8d4;--tile3-tx:#be185d;
 }
+html[data-theme="male"]{
+ --red:#e11d48;--accent:#e11d48;--accent-soft:#ffe4e8;--accent-ring:#fda4af;
+ --hero-bg:linear-gradient(180deg,#0f172a 0%,#1e293b 56%,#475569 100%);
+ --hero-txt:#f8fafc;--hero-pill-bg:#ffffff22;--hero-pill-txt:#f8fafc;
+ --bg:#eef2f6;--card:#ffffff;--txt:#0f172a;--sub:#475569;--line:#e2e8f0;
+ --blue:#2563eb;--chip:#f1f5f9;
+ --shadow:0 4px 16px rgba(15,23,42,.08);
+ --tile1-bg:#e2e8f0;--tile1-bd:#94a3b8;--tile1-tx:#0f172a;
+ --tile2-bg:#fef3c7;--tile2-bd:#f59e0b;--tile2-tx:#78350f;
+ --tile3-bg:#ffe4e6;--tile3-bd:#fb7185;--tile3-tx:#9f1239;
+}
+html[data-theme="female"]{
+ --red:#db2777;--accent:#db2777;--accent-soft:#fce7f3;--accent-ring:#f9a8d4;
+ --hero-bg:linear-gradient(180deg,#f472b6 0%,#fbcfe8 56%,#fff1f5 100%);
+ --hero-txt:#6b143b;--hero-pill-bg:#ffffffd9;--hero-pill-txt:#831843;
+ --bg:#fff6f9;--card:#ffffff;--txt:#3b1929;--sub:#7d5365;--line:#f5dbe6;
+ --blue:#be185d;--chip:#fdf2f8;
+ --shadow:0 4px 16px rgba(190,24,93,.07);
+ --tile1-bg:#ffe4f1;--tile1-bd:#f9a8d4;--tile1-tx:#9d174d;
+ --tile2-bg:#fef3c7;--tile2-bd:#fcd34d;--tile2-tx:#92400e;
+ --tile3-bg:#d1fae5;--tile3-bd:#6ee7b7;--tile3-tx:#065f46;
+}
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;line-height:1.45;overflow-x:hidden}
-body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:20;background:var(--red);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 4px #0002}
-header h1{margin:0;font-size:19px;font-weight:700;display:flex;align-items:center;gap:6px}
-.badge-hdr{font-size:11px;background:#fff3;padding:3px 8px;border-radius:99px;font-weight:600}
-main{padding:12px;max-width:620px;margin:auto}
-.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
-.card-title{font-size:15px;font-weight:700;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px;font-weight:500}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:var(--font-body);line-height:1.45;overflow-x:hidden;transition:background .25s}
+body{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+.num,b,.big,.val,.v{font-variant-numeric:tabular-nums}
+
+/* ===== Top Header ===== */
+header{
+ position:sticky;top:0;z-index:25;
+ background:var(--hero-bg);color:var(--hero-txt);
+ padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand-dot{
+ width:32px;height:32px;border-radius:50%;overflow:hidden;border:2px solid #fff;
+ box-shadow:0 2px 6px rgba(0,0,0,.15);flex-shrink:0;background:#fff;cursor:pointer;
+}
+.brand-dot img{width:100%;height:100%;object-fit:cover;display:block}
+header h1{
+ margin:0;font-family:var(--font-display);font-size:18px;font-weight:900;
+ letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.hdr-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.badge-hdr{
+ font-family:var(--font-display);font-size:11px;font-weight:700;
+ background:var(--hero-pill-bg);color:var(--hero-pill-txt);
+ padding:4px 9px;border-radius:99px;backdrop-filter:blur(6px);
+ border:1px solid rgba(255,255,255,.45);cursor:pointer;white-space:nowrap;
+}
+
+/* ===== Hero Interactive Mascot Stage (Inspired by 券仔小站 + SUGOI JAPAN) ===== */
+.hero-stage{
+ background:var(--hero-bg);
+ padding:6px 14px 36px;
+ text-align:center;
+ position:relative;
+ overflow:hidden;
+}
+.hero-stage::before,.hero-stage::after{
+ content:'';position:absolute;border-radius:50%;pointer-events:none;
+ background:rgba(255,255,255,.22);
+}
+.hero-stage::before{width:140px;height:140px;top:-40px;left:-35px}
+.hero-stage::after{width:180px;height:180px;bottom:-55px;right:-45px}
+.speech{
+ display:inline-block;max-width:94%;position:relative;z-index:2;
+ background:#fff;color:#1e293b;
+ font-family:var(--font-display);font-size:14px;font-weight:700;
+ padding:9px 15px;border-radius:99px;
+ box-shadow:0 4px 14px rgba(15,23,42,.12);
+ margin-bottom:12px;line-height:1.35;
+}
+.speech::after{
+ content:'';position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
+ border-width:8px 8px 0 8px;border-style:solid;border-color:#fff transparent transparent transparent;
+}
+.mascot-wrap{
+ position:relative;z-index:2;width:168px;height:168px;margin:0 auto;
+ border-radius:50%;padding:5px;
+ background:rgba(255,255,255,.85);
+ box-shadow:0 12px 28px rgba(15,23,42,.18),0 0 0 6px rgba(255,255,255,.28);
+ cursor:pointer;
+ animation:floatY 3.4s ease-in-out infinite;
+}
+.mascot-wrap img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.mascot-wrap.poke{animation:pokePop .45s cubic-bezier(.22,1.4,.36,1)}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pokePop{0%{transform:scale(1)}35%{transform:scale(1.1) rotate(-4deg)}70%{transform:scale(.95) rotate(3deg)}100%{transform:scale(1)}}
+.stage-hint{
+ position:relative;z-index:2;display:inline-flex;align-items:center;gap:5px;
+ margin-top:10px;padding:4px 12px;border-radius:99px;
+ background:rgba(15,23,42,.55);color:#fff;font-size:11.5px;font-weight:600;
+ font-family:var(--font-display);backdrop-filter:blur(6px);cursor:pointer;
+}
+
+/* Rising Curved Sheet below Hero Stage */
+.sheet-wrap{
+ position:relative;z-index:5;margin:-22px auto 0;max-width:620px;
+ background:var(--bg);border-radius:26px 26px 0 0;padding:14px 12px 4px;
+}
+
+/* 3 Pastel Quick-Action Tiles (券仔小站 style) */
+.action-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.act-tile{
+ margin:0;padding:12px 6px 10px;border-radius:18px;width:100%;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ font-family:var(--font-display);font-size:13.5px;font-weight:900;
+ border:2px solid transparent;box-shadow:0 3px 10px rgba(0,0,0,.05);
+ transition:transform .12s,box-shadow .12s;
+}
+.act-tile:active{transform:scale(.96)}
+.act-tile .big-ic{font-size:26px;line-height:1.1}
+.act-tile.t1{background:var(--tile1-bg);border-color:var(--tile1-bd);color:var(--tile1-tx)}
+.act-tile.t2{background:var(--tile2-bg);border-color:var(--tile2-bd);color:var(--tile2-tx)}
+.act-tile.t3{background:var(--tile3-bg);border-color:var(--tile3-bd);color:var(--tile3-tx)}
+
+/* 2 Mini Status Strips */
+.mini-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.strip-btn{
+ margin:0;padding:9px 11px;border-radius:14px;background:var(--card);color:var(--txt);
+ border:1px solid var(--line);box-shadow:var(--shadow);
+ display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;
+}
+.strip-btn .st-t{font-family:var(--font-display);font-size:12px;font-weight:700;color:var(--sub)}
+.strip-btn .st-v{font-family:var(--font-display);font-size:14px;font-weight:900;color:var(--accent);margin-top:1px}
+.strip-btn .arr{color:var(--sub);font-size:16px;font-weight:700}
+
+/* Compact Mascot Companion Banner on other tabs */
+.mini-buddy{
+ background:var(--card);border:1px solid var(--line);border-radius:16px;
+ padding:10px 12px;margin-bottom:12px;box-shadow:var(--shadow);
+ display:flex;align-items:center;gap:10px;
+}
+.mini-buddy img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-ring);flex-shrink:0;cursor:pointer}
+.mini-buddy .mb-txt{flex:1;min-width:0;font-family:var(--font-display);font-size:13px;font-weight:700;line-height:1.35}
+
+/* ===== Main & Cards ===== */
+main{max-width:620px;margin:auto}
+.tab-pad{padding:12px}
+.card{
+ background:var(--card);border-radius:18px;padding:15px;margin-bottom:12px;
+ box-shadow:var(--shadow);border:1px solid var(--line);
+}
+.card-title{
+ font-family:var(--font-display);font-size:16px;font-weight:900;
+ margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px;font-weight:600}
 input,select,textarea{
  width:100%;max-width:100%;min-width:0;display:block;
- padding:10px 12px;min-height:44px;border:1px solid #d1d1d6;border-radius:10px;
+ padding:10px 12px;min-height:44px;border:1.5px solid #d7dfe7;border-radius:12px;
  font-size:16px;color:var(--txt);background:#fff;-webkit-appearance:none;appearance:none;
- font-family:inherit;
+ font-family:var(--font-body);transition:border-color .15s,box-shadow .15s;
 }
 input[type="date"]{min-height:44px;line-height:22px}
 select{
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23666' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
- background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2364748b' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:right 11px center;padding-right:30px;
 }
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 2px #e6001222}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 button{
- border:0;border-radius:10px;padding:12px 14px;font-size:15px;font-weight:600;
- background:var(--red);color:#fff;width:100%;margin-top:12px;cursor:pointer;
- font-family:inherit;transition:opacity .15s,transform .08s;
+ border:0;border-radius:13px;padding:12px 14px;font-size:15px;font-weight:700;
+ background:var(--accent);color:#fff;width:100%;margin-top:12px;cursor:pointer;
+ font-family:var(--font-display);letter-spacing:.02em;transition:opacity .15s,transform .1s;
 }
-button:active{transform:scale(.99);opacity:.9}
+button:active{transform:scale(.985);opacity:.92}
 button:disabled{opacity:.5;cursor:not-allowed}
-button.sec{background:#e5e5ea;color:var(--txt)}
-button.out{background:#fff;color:var(--red);border:1px solid var(--red)}
-button.sm-btn{width:auto;margin:0;padding:6px 10px;font-size:13px;border-radius:8px}
+button.sec{background:var(--chip);color:var(--txt);border:1px solid var(--line)}
+button.out{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+button.sm-btn{width:auto;margin:0;padding:6px 11px;font-size:12.5px;border-radius:10px}
 .row{display:flex;gap:8px;align-items:flex-end}.row>*{flex:1;min-width:0}
 .row-c{display:flex;gap:8px;align-items:center}.row-c>*{min-width:0}
 
@@ -55,66 +210,68 @@ button.sm-btn{width:auto;margin:0;padding:6px 10px;font-size:13px;border-radius:
 .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{
- flex:0 0 auto;width:auto;margin:0;padding:6px 11px;border-radius:99px;
- background:var(--chip);color:var(--txt);font-size:13px;font-weight:500;
- border:1px solid #e0e0e5;white-space:nowrap;
+ flex:0 0 auto;width:auto;margin:0;padding:7px 12px;border-radius:99px;
+ background:var(--chip);color:var(--txt);font-size:13px;font-weight:600;
+ font-family:var(--font-display);border:1px solid var(--line);white-space:nowrap;
 }
-.chip.on{background:#ffe5e7;color:var(--red);border-color:#ffb3b9;font-weight:600}
+.chip.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-ring);font-weight:800}
 
-/* Nav */
+/* Bottom Nav */
 nav{
  position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;
- background:#ffffffeb;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
- border-top:1px solid #d1d1d6;padding-bottom:env(safe-area-inset-bottom);
+ background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+ box-shadow:0 -2px 12px rgba(15,23,42,.05);
 }
 nav button{
- flex:1;margin:0;padding:8px 4px 6px;background:none;color:#8e8e93;
- border-radius:0;font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:2px;
+ flex:1;margin:0;padding:8px 4px 6px;background:none;color:#8e99a4;
+ border-radius:0;font-size:11.5px;font-weight:700;font-family:var(--font-display);
+ display:flex;flex-direction:column;align-items:center;gap:2px;
 }
-nav button.on{color:var(--red);font-weight:700}
-nav button .ic{font-size:20px;line-height:1.1}
+nav button.on{color:var(--accent)}
+nav button .ic{font-size:21px;line-height:1.1}
 
 /* Typography & Stats */
-.big{font-size:28px;font-weight:800;color:var(--red);letter-spacing:-.5px}
+.big{font-family:var(--font-display);font-size:30px;font-weight:900;color:var(--accent);letter-spacing:-.5px}
 .sm{font-size:13px;color:var(--sub)}
 .xs{font-size:12px;color:var(--sub)}
 .ok{color:var(--ok);font-weight:700}.no{color:var(--warn);font-weight:700}.err{color:var(--err);font-weight:700}
 
-/* List items (Bug 10 fixed) */
-.item{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:9px 0;border-bottom:1px solid #f0f0f2}
+/* List items */
+.item{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:9px 0;border-bottom:1px solid #f0f3f6}
 .item:last-child{border:0}
 .item-l{flex:1;min-width:0;word-break:break-word}
-.item-r{flex-shrink:0;white-space:nowrap;display:flex;align-items:center;gap:4px;font-weight:600}
-.ic-btn{background:#f2f2f7;color:var(--txt);width:32px;height:32px;padding:0;margin:0;border-radius:8px;font-size:15px;display:inline-flex;align-items:center;justify-content:center}
-.ic-btn.del{background:#ffecec;color:#c00}
+.item-r{flex-shrink:0;white-space:nowrap;display:flex;align-items:center;gap:4px;font-weight:700}
+.ic-btn{background:var(--chip);color:var(--txt);width:32px;height:32px;padding:0;margin:0;border-radius:9px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+.ic-btn.del{background:#ffecec;color:#c00;border-color:#fecaca}
 
 /* Summary grids & comparisons */
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.stat-box{background:#f8f8fa;border-radius:10px;padding:8px;text-align:center}
-.stat-box .k{font-size:11px;color:var(--sub)}
-.stat-box .v{font-size:15px;font-weight:700;margin-top:2px}
+.stat-box{background:var(--chip);border-radius:12px;padding:9px 6px;text-align:center;border:1px solid var(--line)}
+.stat-box .k{font-size:11px;color:var(--sub);font-weight:600}
+.stat-box .v{font-family:var(--font-display);font-size:15px;font-weight:900;margin-top:2px}
 .stat-box .s{font-size:11px;color:var(--sub)}
 
-.cmp-box{background:#f8f9fb;border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-top:8px}
+.cmp-box{background:#f8fafc;border:1px solid var(--line);border-radius:13px;padding:10px;margin-top:9px}
 .cmp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-.cmp-col{background:#fff;border:1px solid #e5e5ea;border-radius:8px;padding:8px}
-.cmp-col.act{border-color:var(--red);background:#fff8f8}
-.cmp-col .tag{font-size:11px;color:var(--sub);display:flex;justify-content:space-between;align-items:center}
-.cmp-col .val{font-size:16px;font-weight:800;margin-top:2px}
-.pill{display:inline-block;font-size:11px;padding:2px 7px;border-radius:99px;font-weight:600;background:#eef2ff;color:#3730a3}
-.pill.red{background:#ffe5e7;color:var(--red)}
-.pill.ok{background:#e7f8ed;color:var(--ok)}
-.pill.warn{background:#fff4e5;color:var(--warn)}
+.cmp-col{background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:8px}
+.cmp-col.act{border-color:var(--accent);background:var(--accent-soft)}
+.cmp-col .tag{font-size:11px;color:var(--sub);display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:600}
+.cmp-col .val{font-family:var(--font-display);font-size:17px;font-weight:900;margin-top:3px}
+.pill{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:99px;font-weight:700;background:#e0f2fe;color:#0369a1;white-space:nowrap;flex-shrink:0}
+.pill.red{background:var(--accent);color:#fff}
+.pill.ok{background:#dcfce7;color:var(--ok)}
+.pill.warn{background:#fef3c7;color:var(--warn)}
 
 /* Progress bar */
 .prog-wrap{margin-top:8px}
-.prog-bar{height:9px;background:#e5e5ea;border-radius:99px;overflow:hidden;margin:5px 0}
+.prog-bar{height:10px;background:#e5ebf0;border-radius:99px;overflow:hidden;margin:5px 0}
 .prog-fill{height:100%;background:var(--ok);border-radius:99px;transition:width .25s}
 .prog-fill.warn{background:#f59e0b}
 .prog-fill.over{background:var(--err)}
 
 /* Alerts & Banners */
-.notice{padding:9px 11px;border-radius:10px;font-size:12.5px;margin-top:8px;line-height:1.45}
+.notice{padding:9px 11px;border-radius:12px;font-size:12.5px;margin-top:8px;line-height:1.45}
 .notice.info{background:#eff6ff;color:#1e40af;border:1px solid #dbeafe}
 .notice.warn{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
 .notice.err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
@@ -122,36 +279,50 @@ nav button .ic{font-size:20px;line-height:1.1}
 
 /* Status 3-stage segment */
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.seg button{margin:0;padding:8px 4px;font-size:12px;background:#f2f2f7;color:#555;border:1px solid transparent;border-radius:9px}
-.seg button.s0{background:#fff4e5;color:#92400e;border-color:#fcd34d;font-weight:700}
-.seg button.s1{background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;font-weight:700}
-.seg button.s2{background:#e7f8ed;color:#166534;border-color:#86efac;font-weight:700}
+.seg button{margin:0;padding:8px 4px;font-size:12px;background:var(--chip);color:#555;border:1.5px solid transparent;border-radius:10px}
+.seg button.s0{background:#fffbeb;color:#92400e;border-color:#fcd34d;font-weight:800}
+.seg button.s1{background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;font-weight:800}
+.seg button.s2{background:#ecfdf5;color:#166534;border-color:#6ee7b7;font-weight:800}
 
 /* Receipt thumbnail */
-.thumb{width:42px;height:42px;border-radius:8px;object-fit:cover;border:1px solid #ddd;cursor:pointer;flex-shrink:0}
-.chk-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--sub);cursor:pointer}
+.thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;border:1.5px solid var(--line);cursor:pointer;flex-shrink:0}
+.chk-row{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;color:var(--sub);cursor:pointer}
 .chk-row input[type="checkbox"]{width:18px;height:18px;min-height:18px;padding:0;border-radius:4px;-webkit-appearance:checkbox;appearance:checkbox;flex-shrink:0}
 
-/* Details panel inside Tax card */
-details.g-edit{margin-top:10px;border-top:1px dashed #e5e5ea;padding-top:8px}
-details.g-edit summary{font-size:13px;color:var(--blue);font-weight:600;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
+/* Details panel */
+details.g-edit{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+details.g-edit summary{font-family:var(--font-display);font-size:13px;color:var(--blue);font-weight:700;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
 details.g-edit summary::-webkit-details-marker{display:none}
 details.g-edit[open] summary{margin-bottom:6px}
 
 /* Live preview bar */
-.live-prev{background:#fafafa;border:1px solid #e5e5ea;border-radius:10px;padding:9px 11px;margin-top:10px;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.live-prev{background:var(--accent-soft);border:1px solid var(--accent-ring);border-radius:12px;padding:9px 12px;margin-top:10px;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;color:var(--txt)}
+
+/* IP Outfit Picker Cards */
+.ip-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px}
+.ip-card{
+ display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;
+ border:2px solid var(--line);background:#fff;cursor:pointer;text-align:left;width:100%;margin:0;color:var(--txt);
+}
+.ip-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.ip-card img{width:68px;height:68px;border-radius:14px;object-fit:cover;flex-shrink:0;border:1px solid var(--line)}
+.ip-card .ip-info{flex:1;min-width:0}
+.ip-card .ip-name{font-family:var(--font-display);font-size:15px;font-weight:900}
+.ip-card .ip-desc{font-size:12px;color:var(--sub);margin-top:2px;font-weight:400;line-height:1.35}
 
 /* Modal */
-.modal-bg{position:fixed;inset:0;z-index:50;background:#0008;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
 .modal-bg.on{display:flex}
-.modal{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:460px;max-height:88vh;overflow-y:auto;box-shadow:0 10px 30px #0004}
-.modal img.full{width:100%;height:auto;border-radius:10px;display:block}
+.modal{background:#fff;border-radius:20px;padding:16px;width:100%;max-width:460px;max-height:88vh;overflow-y:auto;box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.modal img.full{width:100%;height:auto;border-radius:12px;display:block}
 
 /* Toast */
 #toast{
  position:fixed;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-14px);
- z-index:60;background:#1c1c1ef0;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;font-weight:600;
- opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center;box-shadow:0 4px 14px #0003;
+ z-index:60;background:rgba(15,23,42,.92);color:#fff;padding:10px 18px;border-radius:99px;
+ font-family:var(--font-display);font-size:13.5px;font-weight:700;
+ opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center;
+ box-shadow:0 6px 18px rgba(0,0,0,.2);
 }
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -161,110 +332,163 @@ details.g-edit[open] summary{margin-bottom:6px}
 <body>
 
 <header>
- <h1>🗼 東京購物退稅</h1>
- <span class="badge-hdr" id="netBadge">2026 新制版</span>
+ <div class="brand">
+  <div class="brand-dot" onclick="openThemeModal()" title="切換退稅仔造型"><img id="hdrAvatar" src="./ip-general.jpg" alt="日本東京退稅仔"></div>
+  <h1>日本東京退稅仔</h1>
+ </div>
+ <div class="hdr-right">
+  <span class="badge-hdr" id="hdrCur" onclick="switchTab('set')">TWD</span>
+  <span class="badge-hdr" id="netBadge">2026 新制</span>
+ </div>
 </header>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
 <main>
-<!-- ==================== TAB 1: 新增 ==================== -->
+<!-- ==================== TAB 1: 新增（主舞台） ==================== -->
 <section id="t-add" class="tab on">
- <div class="card">
-  <div class="row">
-   <button type="button" id="btn-cam" class="sec" style="margin-top:0" onclick="$('cam').click()">📷 拍攝單據</button>
-   <button type="button" id="btn-pick" class="sec" style="margin-top:0" onclick="$('pick').click()">🖼 從相簿選擇</button>
+ <div class="hero-stage">
+  <div class="speech" id="mascotBubble">今日想去邊度掃貨呀？記得帶護照正本！</div>
+  <div class="mascot-wrap" id="mascotWrap" onclick="pokeMascot()" role="button" tabindex="0" aria-label="點擊與日本東京退稅仔互動">
+   <img id="mascotImg" src="./ip-general.jpg" alt="日本東京退稅仔">
   </div>
+  <div><span class="stage-hint" onclick="pokeMascot()">✨ 點一點退稅仔聽攻略 · 隨時換造型</span></div>
+ </div>
+
+ <div class="sheet-wrap">
+  <!-- 3 Pastel Quick-Action Tiles -->
+  <div class="action-grid">
+   <button type="button" id="btn-cam" class="act-tile t1" onclick="$('cam').click()">
+    <span class="big-ic">📷</span><span>拍單掃描</span>
+   </button>
+   <button type="button" id="btn-pick" class="act-tile t2" onclick="$('pick').click()">
+    <span class="big-ic">🖼</span><span>相簿讀單</span>
+   </button>
+   <button type="button" id="btn-theme" class="act-tile t3" onclick="openThemeModal()">
+    <span class="big-ic">🎨</span><span>換造型</span>
+   </button>
+  </div>
+
+  <!-- 2 Compact Live Info Strips -->
+  <div class="mini-strip">
+   <button type="button" class="strip-btn" onclick="switchTab('tax')">
+    <div>
+     <div class="st-t">💴 預估可退稅</div>
+     <div class="st-v" id="stripRefund">¥0</div>
+    </div>
+    <span class="arr">›</span>
+   </button>
+   <button type="button" class="strip-btn" onclick="switchTab('set')">
+    <div>
+     <div class="st-t">💱 12H 即時匯率</div>
+     <div class="st-v" id="stripFx">1¥ = 0.205</div>
+    </div>
+    <span class="arr">›</span>
+   </button>
+  </div>
+
   <input type="file" id="cam" accept="image/*" capture="environment" style="display:none" onchange="scan(this)">
   <input type="file" id="pick" accept="image/*" style="display:none" onchange="scan(this)">
-  <label class="chk-row"><input type="checkbox" id="keepThumb" checked> 同時保存收據縮圖（供機場核對，存在本機）</label>
-  <div id="pendingThumbWrap" style="display:none;margin-top:8px" class="row-c">
-   <img id="pendingThumbImg" class="thumb" alt="收據預覽" onclick="openImgModal(pendingThumb)">
-   <span class="xs" style="flex:1">已附收據縮圖（點圖放大）</span>
-   <button type="button" class="sm-btn sec" onclick="clearPendingThumb()">移除</button>
-  </div>
-  <div class="sm" id="ocrst" style="margin-top:6px">拍照或選相簿會自動辨識日期、商店、金額（首次需下載日文辨識檔約數 MB）。請核對結果。</div>
-  <details id="ocrbox" style="display:none;margin-top:6px"><summary class="xs" style="cursor:pointer">查看辨識原文</summary><pre id="ocrtxt" class="xs" style="white-space:pre-wrap;background:#f8f8fa;padding:8px;border-radius:8px;max-height:180px;overflow:auto"></pre></details>
 
-  <label style="margin-top:12px">⚡ 熱門東京店家一鍵快選（依最新退稅費率）</label>
-  <div class="chips" id="presetChips"></div>
-
-  <label for="date">日期</label>
-  <input type="date" id="date">
-
-  <label for="store">商店名稱</label>
-  <input id="store" placeholder="例：BicCamera 新宿東口店" list="stores" autocomplete="off">
-  <datalist id="stores"></datalist>
-
-  <label for="name">商品名稱</label>
-  <input id="name" placeholder="例：藥妝、吹風機、服飾">
-
-  <div class="row">
-   <div><label for="price">金額（日圓）</label><input id="price" type="number" min="1" step="1" inputmode="numeric" placeholder="0" oninput="onAmtEdit()"></div>
-   <div><label for="qty">數量</label><input id="qty" type="number" min="1" step="1" inputmode="numeric" value="1" oninput="onAmtEdit()"></div>
-  </div>
-
-  <div class="row">
-   <div><label for="incl">價格類型</label>
-    <select id="incl" onchange="onAmtEdit()">
-     <option value="1">含稅（2026新制收據）</option>
-     <option value="0">未稅（標牌未稅價）</option>
-    </select>
+  <div class="card">
+   <div class="card-title">
+    <span>✏️ 新增購物紀錄</span>
+    <span class="xs" id="ocrShortHint">支援拍照自動填表</span>
    </div>
-   <div><label for="rate">消費稅率</label>
-    <select id="rate" onchange="onAmtEdit()">
-     <option value="10">10%（一般/藥妝）</option>
-     <option value="8">8%（食品/外帶）</option>
-    </select>
+   <label class="chk-row" style="margin-top:0"><input type="checkbox" id="keepThumb" checked> 掃描時同時保存收據縮圖（供機場核對）</label>
+   <div id="pendingThumbWrap" style="display:none;margin-top:8px" class="row-c">
+    <img id="pendingThumbImg" class="thumb" alt="收據預覽" onclick="openImgModal(pendingThumb)">
+    <span class="xs" style="flex:1">已附收據縮圖（點圖放大）</span>
+    <button type="button" class="sm-btn sec" onclick="clearPendingThumb()">移除</button>
    </div>
+   <div class="xs" id="ocrst" style="margin-top:5px">點上方「拍單掃描」或「相簿讀單」自動辨識日期、商店與金額（首次需下載日文檔）。</div>
+   <details id="ocrbox" style="display:none;margin-top:6px"><summary class="xs" style="cursor:pointer;color:var(--blue)">查看辨識原文</summary><pre id="ocrtxt" class="xs" style="white-space:pre-wrap;background:#f8f8fa;padding:8px;border-radius:8px;max-height:180px;overflow:auto"></pre></details>
+
+   <label style="margin-top:12px">⚡ 熱門東京店家一鍵快選（2026最新費率）</label>
+   <div class="chips" id="presetChips"></div>
+
+   <label for="date">日期</label>
+   <input type="date" id="date">
+
+   <label for="store">商店名稱</label>
+   <input id="store" placeholder="例：BicCamera 新宿東口店" list="stores" autocomplete="off">
+   <datalist id="stores"></datalist>
+
+   <label for="name">商品名稱</label>
+   <input id="name" placeholder="例：藥妝、吹風機、服飾">
+
+   <div class="row">
+    <div><label for="price">金額（日圓）</label><input id="price" type="number" min="1" step="1" inputmode="numeric" placeholder="0" oninput="onAmtEdit()"></div>
+    <div><label for="qty">數量</label><input id="qty" type="number" min="1" step="1" inputmode="numeric" value="1" oninput="onAmtEdit()"></div>
+   </div>
+
+   <div class="row">
+    <div><label for="incl">價格類型</label>
+     <select id="incl" onchange="onAmtEdit()">
+      <option value="1">含稅價（新制）</option>
+      <option value="0">未稅價</option>
+     </select>
+    </div>
+    <div><label for="rate">消費稅率</label>
+     <select id="rate" onchange="onAmtEdit()">
+      <option value="10">10% 一般/藥妝</option>
+      <option value="8">8% 食品/外帶</option>
+     </select>
+    </div>
+   </div>
+
+   <div id="mixBanner" class="notice mix" style="display:none">
+    <span id="mixText"></span>
+    <button type="button" class="sm-btn sec" onclick="cancelMix()">取消拆單</button>
+   </div>
+
+   <label for="co">退稅公司</label>
+   <select id="co" onchange="onCoChange()"></select>
+   <div class="xs" id="conote" style="margin-top:4px"></div>
+
+   <div class="row">
+    <div>
+     <label for="addFeeMode">本店計費基準</label>
+     <select id="addFeeMode" onchange="updatePreview()">
+      <option value="excl">未稅價 %</option>
+      <option value="incl">含稅價 %</option>
+      <option value="fixed">定額 ¥</option>
+     </select>
+    </div>
+    <div>
+     <label for="addFeeVal">本店手續費（可覆寫）</label>
+     <input id="addFeeVal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="套用預設" oninput="updatePreview()">
+    </div>
+   </div>
+
+   <div class="row">
+    <div>
+     <label for="addPayout">預計收款方式</label>
+     <select id="addPayout" onchange="updatePreview()"></select>
+    </div>
+    <div>
+     <label for="cat">商品類別（備註）</label>
+     <select id="cat">
+      <option value="gen">一般品（服飾/電器）</option>
+      <option value="con">消耗品（藥妝/食品）</option>
+     </select>
+    </div>
+   </div>
+
+   <div class="live-prev" id="livePrev">輸入金額即可即時預覽未稅／含稅與預估退稅</div>
+
+   <button type="button" onclick="add()">＋ 新增購物紀錄</button>
   </div>
-
-  <div id="mixBanner" class="notice mix" style="display:none">
-   <span id="mixText"></span>
-   <button type="button" class="sm-btn sec" onclick="cancelMix()">取消拆單</button>
-  </div>
-
-  <label for="co">退稅公司</label>
-  <select id="co" onchange="onCoChange()"></select>
-  <div class="xs" id="conote" style="margin-top:4px"></div>
-
-  <div class="row">
-   <div>
-    <label for="addFeeMode">本店計費基準</label>
-    <select id="addFeeMode" onchange="updatePreview()">
-     <option value="excl">未稅價 %</option>
-     <option value="incl">含稅價 %</option>
-     <option value="fixed">定額 ¥</option>
-    </select>
-   </div>
-   <div>
-    <label for="addFeeVal">本店手續費（可覆寫）</label>
-    <input id="addFeeVal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="套用公司預設" oninput="updatePreview()">
-   </div>
-  </div>
-
-  <div class="row">
-   <div>
-    <label for="addPayout">預計收款方式</label>
-    <select id="addPayout" onchange="updatePreview()"></select>
-   </div>
-   <div>
-    <label for="cat">商品類別（備註）</label>
-    <select id="cat">
-     <option value="gen">一般品（服飾/電器）</option>
-     <option value="con">消耗品（藥妝/食品）</option>
-    </select>
-   </div>
-  </div>
-
-  <div class="live-prev" id="livePrev">輸入金額即可即時預覽未稅／含稅與預估退稅</div>
-
-  <button type="button" onclick="add()">＋ 新增購物紀錄</button>
  </div>
 </section>
 
 <!-- ==================== TAB 2: 紀錄 ==================== -->
-<section id="t-list" class="tab">
+<section id="t-list" class="tab tab-pad">
+ <div class="mini-buddy">
+  <img class="buddy-sync" src="./ip-general.jpg" alt="退稅仔" onclick="openThemeModal()">
+  <div class="mb-txt" id="listBuddyTxt">每張單據都幫你記好啦！點 ✏️ 可隨時修改內容。</div>
+  <button type="button" class="sm-btn sec" onclick="openThemeModal()">換造型</button>
+ </div>
  <div id="listBudget"></div>
  <div class="card" style="padding:10px 12px">
   <input id="searchQ" type="search" placeholder="🔍 搜尋商店或商品名稱…" oninput="renderList()">
@@ -273,11 +497,17 @@ details.g-edit[open] summary{margin-bottom:6px}
 </section>
 
 <!-- ==================== TAB 3: 退稅 ==================== -->
-<section id="t-tax" class="tab">
+<section id="t-tax" class="tab tab-pad">
+ <div class="mini-buddy">
+  <img class="buddy-sync" src="./ip-general.jpg" alt="退稅仔" onclick="openThemeModal()">
+  <div class="mb-txt" id="taxBuddyTxt">未稅價 % 同含稅價 % 幫你並排對比，仲識算機場現金差額！</div>
+  <button type="button" class="sm-btn sec" onclick="openThemeModal()">換造型</button>
+ </div>
+
  <div class="card">
   <div class="row-c" style="justify-content:space-between">
    <span class="sm">預估可退稅總額（依各店設定）</span>
-   <span class="pill" id="fxPill">匯率 0.21</span>
+   <span class="pill" id="fxPill">1 JPY = 0.2048 TWD</span>
   </div>
   <div class="big" id="sumRefund">¥0</div>
   <div class="sm" id="sumTwd"></div>
@@ -304,14 +534,14 @@ details.g-edit[open] summary{margin-bottom:6px}
    <div class="xs" style="font-weight:700;color:var(--txt)">📊 全行程計費基準對比（未稅價 % vs 含稅價 %）</div>
    <div class="cmp-row">
     <div class="cmp-col" id="sumColExcl">
-     <div class="tag"><span>未稅價 % 計費</span><span class="pill">多數店家</span></div>
+     <div class="tag"><span>未稅價 %</span><span class="pill">多數店家</span></div>
      <div class="val" id="sumRefExcl">¥0</div>
-     <div class="xs" id="sumFeeExcl">手續費 ¥0</div>
+     <div class="xs" id="sumFeeExcl">平台費約 ¥0</div>
     </div>
     <div class="cmp-col" id="sumColIncl">
-     <div class="tag"><span>含稅價 % 計費</span><span class="pill warn">松屋/阿卡將等</span></div>
+     <div class="tag"><span>含稅價 %</span><span class="pill warn">松屋/阿卡將</span></div>
      <div class="val" id="sumRefIncl">¥0</div>
-     <div class="xs" id="sumFeeIncl">手續費 ¥0</div>
+     <div class="xs" id="sumFeeIncl">平台費約 ¥0</div>
     </div>
    </div>
    <div class="xs" id="sumCmpDiff" style="margin-top:6px"></div>
@@ -324,7 +554,7 @@ details.g-edit[open] summary{margin-bottom:6px}
  <div id="groups"></div>
 
  <div class="card xs" style="line-height:1.6">
-  <div style="font-weight:700;color:var(--txt);margin-bottom:4px">📌 2026 年 11 月日本退稅新制攻略提醒</div>
+  <div style="font-family:var(--font-display);font-weight:900;color:var(--txt);margin-bottom:4px">📌 2026 年 11 月日本退稅新制攻略提醒</div>
   • <b>先付後退＋取消密封袋</b>：店內先付含稅價，不再分一般品／消耗品門檻，也不用密封袋；但須於購物後 <b>90 天內本人攜帶出境</b>，<b>同一張購物單少帶一件整張不退</b>。<br>
   • <b>機場海關查核</b>：托運行李前先在機場大廳 <b>TAX REFUND 機台掃護照</b>（綠燈通過、紅燈人工查驗）。<br>
   • <b>機場領現位置與加收費</b>：僅<b>成田 T1/T2</b> 領現機在管制區外；<b>羽田、成田 T3 及其他機場</b>皆在管制區內。領現另收約 <b>1%～1.1%</b>（0% 店家不吸收）。<br>
@@ -333,7 +563,15 @@ details.g-edit[open] summary{margin-bottom:6px}
 </section>
 
 <!-- ==================== TAB 4: 設定 ==================== -->
-<section id="t-set" class="tab">
+<section id="t-set" class="tab tab-pad">
+ <div class="card">
+  <div class="card-title">
+   <span>🎨 退稅仔 IP 造型與主題色</span>
+   <button type="button" class="sm-btn sec" onclick="openThemeModal()">查看大圖</button>
+  </div>
+  <div class="ip-grid" id="setIpGrid"></div>
+ </div>
+
  <div class="card">
   <div class="card-title">
    <span>💱 亞洲貨幣匯率、預算與門檻</span>
@@ -351,7 +589,7 @@ details.g-edit[open] summary{margin-bottom:6px}
    </div>
   </div>
   <details style="margin-top:8px">
-   <summary class="xs" style="cursor:pointer;color:var(--blue);font-weight:600">🌏 查看亞洲各國即時匯率一覽（以 ¥10,000 試算）</summary>
+   <summary class="xs" style="cursor:pointer;color:var(--blue);font-weight:700">🌏 查看亞洲各國即時匯率一覽（以 ¥10,000 試算）</summary>
    <div id="fxBoard" class="xs" style="margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>
   </details>
 
@@ -374,7 +612,7 @@ details.g-edit[open] summary{margin-bottom:6px}
    <div>
     <label for="defMode">預設手續費計費基準</label>
     <select id="defMode">
-     <option value="excl">未稅價 %（多數通路）</option>
+     <option value="excl">未稅價 %</option>
      <option value="incl">含稅價 %</option>
     </select>
    </div>
@@ -410,7 +648,7 @@ details.g-edit[open] summary{margin-bottom:6px}
 </section>
 </main>
 
-<!-- Bottom Nav (accessible buttons - Bug 12 fixed) -->
+<!-- Bottom Nav -->
 <nav aria-label="主導覽列">
  <button type="button" class="on" data-t="add" aria-current="page"><span class="ic">✏️</span>新增</button>
  <button type="button" data-t="list"><span class="ic">🧾</span>紀錄</button>
@@ -418,7 +656,16 @@ details.g-edit[open] summary{margin-bottom:6px}
  <button type="button" data-t="set"><span class="ic">⚙️</span>設定</button>
 </nav>
 
-<!-- Edit Item Modal (Feature 1) -->
+<!-- IP Outfit Switcher Modal -->
+<div class="modal-bg" id="themeModal" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle" onclick="if(event.target===this)closeModal('themeModal')">
+ <div class="modal">
+  <div class="card-title"><span id="themeModalTitle">🎨 選擇「日本東京退稅仔」造型</span><button type="button" class="sm-btn sec" onclick="closeModal('themeModal')">關閉</button></div>
+  <div class="xs" style="margin-bottom:8px">三款風格隨時切換，App 配色與角色台詞會同步變身！</div>
+  <div class="ip-grid" id="modalIpGrid"></div>
+ </div>
+</div>
+
+<!-- Edit Item Modal -->
 <div class="modal-bg" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle" onclick="if(event.target===this)closeModal('editModal')">
  <div class="modal">
   <div class="card-title"><span id="editTitle">✏️ 編輯購物紀錄</span><button type="button" class="sm-btn sec" onclick="closeModal('editModal')">關閉</button></div>
@@ -428,7 +675,7 @@ details.g-edit[open] summary{margin-bottom:6px}
   <label for="ed-name">商品名稱</label><input id="ed-name">
   <div class="row">
    <div><label for="ed-price">金額（日圓）</label><input id="ed-price" type="number" min="1" step="1" inputmode="numeric"></div>
-   <div><label for="ed-incl">價格類型</label><select id="ed-incl"><option value="0">未稅</option><option value="1">含稅</option></select></div>
+   <div><label for="ed-incl">價格類型</label><select id="ed-incl"><option value="0">未稅價</option><option value="1">含稅價</option></select></div>
   </div>
   <div class="row">
    <div><label for="ed-rate">稅率</label><select id="ed-rate"><option value="10">10%</option><option value="8">8%</option></select></div>
@@ -442,7 +689,7 @@ details.g-edit[open] summary{margin-bottom:6px}
  </div>
 </div>
 
-<!-- Receipt Lightbox Modal (Feature 4) -->
+<!-- Receipt Lightbox Modal -->
 <div class="modal-bg" id="imgModal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal('imgModal')">
  <div class="modal">
   <div class="card-title"><span>🧾 收據縮圖檢視</span><button type="button" class="sm-btn sec" onclick="closeModal('imgModal')">關閉</button></div>
@@ -450,11 +697,59 @@ details.g-edit[open] summary{margin-bottom:6px}
  </div>
 </div>
 
-<!-- Hidden input for attaching receipt thumbnail to existing store group -->
 <input type="file" id="grpThumbPick" accept="image/*" style="display:none" onchange="onGrpThumbPick(this)">
 
 <script>
 const K = 'jp-tax-free';
+
+// 3 Original IP Personas ("日本東京退稅仔")
+const THEMES = {
+ general: {
+  id: 'general',
+  name: '達摩麻糬・東京退稅仔',
+  badge: '普羅大眾向 · 2026最潮',
+  desc: '圓滾滾日系新年達摩公仔風，東京鐵塔天線＋晴空紅白活力配色。',
+  img: './ip-general.jpg',
+  metaColor: '#2bb3f3',
+  lines: [
+   '今日想去邊度掃貨呀？記得帶護照正本！',
+   '唐吉訶德、BicCamera、多慶屋退卡 0% 手續費最抵！',
+   '未稅滿 ¥5,000 就達標，2026 新制唔使封密封袋啦！',
+   '離境托運前記得去機場大廳掃護照過綠燈呀！',
+   '同一張購物單少帶一件會整張不退，執喼要留神～'
+  ]
+ },
+ male: {
+  id: 'male',
+  name: '機能柴犬・潮玩退稅仔',
+  badge: '男性向 · 街頭盲盒風',
+  desc: '日系機能外套＋發光 ¥ 耳機潮玩設計，俐落深灰赤紅配色。',
+  img: './ip-male.jpg',
+  metaColor: '#0f172a',
+  lines: [
+   '新宿、秋葉原電器衝呀！BicCamera 退卡 0% 費！',
+   'Global Blue 建議綁 JCB 或日圓雙幣卡避開匯差！',
+   '愛電王定額 ¥210，買超過 ¥20,000 其實超抵！',
+   '未稅% 定含稅% 計費？喺「退稅」頁幫你一秒對比！',
+   '機場領現會另扣約 1.1%，唔趕住用日圓建議退卡！'
+  ]
+ },
+ female: {
+  id: 'female',
+  name: '櫻花招財貓・軟萌退稅仔',
+  badge: '女性向 · 櫻花治癒風',
+  desc: '粉嫩櫻花招財貓＋小達摩耳飾，溫柔手帳粉櫻配色。',
+  img: './ip-female.jpg',
+  metaColor: '#f472b6',
+  lines: [
+   '藥妝同零食而家唔使密封袋，執喼輕鬆好多～♡',
+   '松本清只收 0.33%、SUGI 藥局 12月起 0% 好抵買！',
+   '三井 Outlet 用 PIE VAT 要記得下載 App 掃單喔！',
+   '拍照記帳順手存縮圖，去機場對單完全唔怕亂～',
+   'J-TaxRefund 登記驗證記得「先姓後名」呀！'
+  ]
+ }
+};
 
 // 7 Tax refund companies updated from linshibi.com/?p=53059 (2026-11/12)
 const CO = [
@@ -475,16 +770,15 @@ const CO = [
 ];
 
 const PAYOUTS = {
- card_multi: { label:'多幣別日圓卡 / JCB（推）', short:'多幣別/JCB' },
+ card_multi: { label:'日圓卡/JCB（推）', short:'多幣別/JCB' },
  card:       { label:'一般信用卡', short:'信用卡' },
- cash_airport:{ label:'機場領日圓現金（+約1.1%）', short:'機場現金' },
- cash_city:  { label:'市區現金（如友都八喜）', short:'市區現金' },
- ewallet:    { label:'電子支付（Alipay+/微信/PayPal）', short:'電子支付' }
+ cash_airport:{ label:'機場領現（+1.1%）', short:'機場現金' },
+ cash_city:  { label:'市區領現（友都八喜）', short:'市區現金' },
+ ewallet:    { label:'電子支付/PayPal', short:'電子支付' }
 };
 
 const STATUS_LABELS = ['⏳ 未處理', '🛂 海關已查核', '✅ 已入帳'];
 
-// 22 Tokyo Popular Store Presets from linshibi.com/?p=53059
 const PRESETS = [
  { label:'唐吉訶德 0%', store:'唐吉訶德 (Donki)', co:0, mode:'excl', fee:0, cat:'con' },
  { label:'BicCamera 0%', store:'BicCamera', co:0, mode:'excl', fee:0, cat:'gen' },
@@ -528,7 +822,7 @@ const CURRENCIES = {
  IDR: { name:'印尼盾 (Rp)', sym:'Rp', dec:0, def:113.97 },
  USD: { name:'美元 (US$)', sym:'US$', dec:2, def:0.0062 }
 };
-const FX_TTL = 12 * 60 * 60 * 1000; // 12 hours
+const FX_TTL = 12 * 60 * 60 * 1000;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -555,7 +849,6 @@ function toast(msg, ms = 2400) {
  toastTimer = setTimeout(() => el.classList.remove('on'), ms);
 }
 
-// Resilient localStorage load + v3 migration (Bug 12 & Bug 6 fixed)
 function defaultRates() {
  const r = {};
  Object.entries(CURRENCIES).forEach(([k, v]) => r[k] = v.def);
@@ -566,7 +859,7 @@ function defaultData() {
  const fees = {};
  CO.forEach((c, i) => fees[i] = c.defFee);
  return {
-  v3:1, items:[], groups:{}, cur:'TWD', fx:CURRENCIES.TWD.def,
+  v3:1, theme:'general', items:[], groups:{}, cur:'TWD', fx:CURRENCIES.TWD.def,
   fxRates:defaultRates(), fxFetchedAt:0, fxSourceTime:'', fxManual:false,
   fees, thr:5000, defMode:'excl', budget:0, budgetCur:'JPY'
  };
@@ -586,8 +879,8 @@ function loadData() {
  d.fees = (d.fees && typeof d.fees === 'object') ? d.fees : {};
  d.fxRates = Object.assign(defaultRates(), (raw.fxRates && typeof raw.fxRates === 'object') ? raw.fxRates : {});
  if (!CURRENCIES[d.cur]) d.cur = 'TWD';
+ if (!THEMES[d.theme]) d.theme = 'general';
  if (!raw.v3) {
-  // Migrate v2 company indices: old 4 (Ocean) -> 5, old 5 (Other) -> 6
   const mapCo = c => c === 4 ? 5 : (c === 5 ? 6 : (c >= 0 && c <= 3 ? c : 0));
   d.items.forEach(it => {
    it.co = mapCo(+it.co || 0);
@@ -619,6 +912,70 @@ function save() {
   toast('⚠️ 本機儲存空間不足，請於「設定」清除收據縮圖或備份', 4000);
   return false;
  }
+}
+
+// ===== IP Theme & Mascot Interaction =====
+let lineIdx = 0;
+function renderIpCards(containerId, closeAfter) {
+ const el = $(containerId);
+ if (!el) return;
+ el.innerHTML = Object.values(THEMES).map(t => `
+  <button type="button" class="ip-card ${D.theme === t.id ? 'on' : ''}" onclick="setTheme('${t.id}',${closeAfter ? 'true' : 'false'})">
+   <img src="${t.img}" alt="${esc(t.name)}">
+   <div class="ip-info">
+    <div class="row-c" style="justify-content:space-between">
+     <span class="ip-name">${esc(t.name)}</span>
+     ${D.theme === t.id ? '<span class="pill red">使用中</span>' : ''}
+    </div>
+    <div style="margin-top:2px"><span class="pill">${esc(t.badge)}</span></div>
+    <div class="ip-desc">${esc(t.desc)}</div>
+   </div>
+  </button>
+ `).join('');
+}
+
+function applyTheme(tId) {
+ const t = THEMES[tId] || THEMES.general;
+ document.documentElement.setAttribute('data-theme', t.id);
+ const mt = $('metaTheme');
+ if (mt) mt.setAttribute('content', t.metaColor);
+ $('mascotImg').src = t.img;
+ $('hdrAvatar').src = t.img;
+ document.querySelectorAll('.buddy-sync').forEach(img => img.src = t.img);
+ $('mascotBubble').textContent = t.lines[lineIdx % t.lines.length];
+ renderIpCards('setIpGrid', false);
+ renderIpCards('modalIpGrid', true);
+}
+
+function setTheme(tId, closeMod = false) {
+ if (!THEMES[tId]) return;
+ D.theme = tId;
+ lineIdx = 0;
+ save();
+ applyTheme(tId);
+ if (closeMod) closeModal('themeModal');
+ toast(`🎨 已換裝：${THEMES[tId].name}`);
+}
+
+function openThemeModal() {
+ renderIpCards('modalIpGrid', true);
+ $('themeModal').classList.add('on');
+}
+
+function pokeMascot() {
+ const wrap = $('mascotWrap');
+ wrap.classList.remove('poke');
+ void wrap.offsetWidth;
+ wrap.classList.add('poke');
+ const t = THEMES[D.theme] || THEMES.general;
+ const G = groups();
+ const totRef = G.reduce((s, g) => s + g.refund, 0);
+ const pool = [...t.lines];
+ if (totRef > 0) {
+  pool.unshift(`哇！目前累積預估可退 ${yen(totRef)}（${fmtCur(totRef)}），已經賺回美食基金啦！`);
+ }
+ lineIdx = (lineIdx + 1) % pool.length;
+ $('mascotBubble').textContent = pool[lineIdx];
 }
 
 // Init controls
@@ -659,7 +1016,6 @@ function onCoChange() {
  updatePreview();
 }
 
-// Tab switching
 function switchTab(name) {
  document.querySelectorAll('nav button').forEach(b => {
   const on = b.dataset.t === name;
@@ -739,9 +1095,7 @@ function shrink(file) {
  });
 }
 
-// Bug 2 fixed: robust Japanese + English receipt parser
 function parseReceipt(raw) {
- // Normalize full-width digits, collapse CJK gaps, fix thousand separators (both comma+space and dot-as-thousand like 12.000 / 8.980)
  let t = String(raw || '')
   .replace(/([\u3000-\u9fff\uff00-\uffef])[ \t]+(?=[\u3000-\u9fff\uff00-\uffef])/g, '$1')
   .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248))
@@ -752,7 +1106,6 @@ function parseReceipt(raw) {
  const lines = t.split(/\n/).map(l => l.trim()).filter(Boolean);
  const out = {};
 
- // Date extraction: Gregorian (20XX), Reiwa (R8 / 令和8年), short year (26/12/28), or barcode fallback
  const skipDate = /期間|対象期間|まで|[~〜～へご]\s*20\d\d|キャンペーン|有効/;
  for (const l of lines) {
   if (skipDate.test(l)) continue;
@@ -798,7 +1151,6 @@ function parseReceipt(raw) {
   out.incl = usedSubtotalOnly ? '0' : '1';
  }
 
- // Detect 10% / 8% mixed receipt breakdown
  let a10 = null, a8 = null;
  lines.forEach(l => {
   if (/内消費税|内税|消費税等|外税/.test(l)) return;
@@ -814,7 +1166,6 @@ function parseReceipt(raw) {
  }
  out.rate = out.mix ? 10 : (/軽減|8\s*%/.test(t) && !/10\s*%/.test(t) ? 8 : 10);
 
- // Store name extraction: support English brands AND Japanese names, strictly exclude addresses
  const badStore = /領収|レシート|電話|TEL|〒|http|登録番号|適格|担当|レジ|No[:：]|^\d{4}[年\/\-]/i;
  const isAddress = /^(?:東京|大阪|京都|北海|神奈川|埼玉|千葉|愛知|福岡|沖縄|兵庫)[都道府県]|丁目|\d+-\d+-\d+|[\u4e00-\u9fff]+[市区町村][\u4e00-\u9fff]*\d/;
  const knownBrand = /\b(UNIQLO|GU|MUJI|BIC\s*CAMERA|DON\s*QUIJOTE|YODOBASHI|EDION|LOFT|HANDS|3COINS|LUMINE|PARCO|AEON|ISETAN|TAKASHIMAYA|DAIMARU|MATSUYA|ABC-?MART|MONTBELL|ANIMATE|SHIBUYA\s*109|ZARA|H&M|NIKE|APPLE|PLAZA|MATSUMOTO\s*KIYOSHI|SUGI|SUNDRUG)\b/i;
@@ -826,7 +1177,6 @@ function parseReceipt(raw) {
  if (!sn) sn = head.find(l => /[A-Za-z]{3,}/.test(l) && l.length <= 40);
  if (sn) out.store = sn.replace(/[^\u3040-\u9fffA-Za-z0-9 ・&\-\/]/g, '').replace(/\s+/g, ' ').trim();
 
- // Auto-match store preset for company/fee
  const storeHint = (out.store || '') + ' ' + head.join(' ');
  const presetPatterns = [
   [/ドン・?キホーテ|DON\s*QUIJOTE/i, 0], [/ビックカメラ|BIC\s*CAMERA/i, 1], [/多慶屋/i, 2],
@@ -842,7 +1192,6 @@ function parseReceipt(raw) {
   if (re.test(storeHint)) { out.presetIdx = pIdx; break; }
  }
 
- // Item lines: exclude tax lines (外税/内税/課税/割引) and support trailing * / 軽 / ※
  const stopItem = /小計|合計|対象|消費税|外税|内税|課税|非課税|預|釣|ポイント|キャンペーン|領収|TEL|税込|適格|登録|レジ|担当|クレジット|現金|点数|番号|割引|値引/;
  const items = lines
   .filter(l => (/^[・･•\-ー*※]/.test(l) || /(?:[¥￥\\*#4~]\s*)?\d[\d,]{1,}\s*(?:軽|軽減|\*|※|円)?$/.test(l)))
@@ -887,12 +1236,7 @@ function setMixBanner(mix) {
  }
 }
 function cancelMix() { setMixBanner(null); toast('已取消混稅拆單，將以單筆新增'); }
-
-// Bug 7 fixed: manual edits clear scanMix so user's explicit changes are never overridden
-function onAmtEdit() {
- if (scanMix) setMixBanner(null);
- updatePreview();
-}
+function onAmtEdit() { if (scanMix) setMixBanner(null); updatePreview(); }
 
 async function scan(el) {
  const f = el.files[0];
@@ -900,7 +1244,7 @@ async function scan(el) {
  isScanning = true;
  $('btn-cam').disabled = true;
  $('btn-pick').disabled = true;
- setMixBanner(null); // Bug 7: always clear old scanMix before scanning
+ setMixBanner(null);
  const st = $('ocrst');
  try {
   if ($('keepThumb').checked) {
@@ -945,7 +1289,7 @@ async function scan(el) {
    $('incl').value = r.incl || '1';
    got.push(r.incl === '0' ? '金額(未稅)' : '金額(含稅)');
   }
-  $('cat').value = r.cat || 'gen'; // Bug 7: always reset cat cleanly
+  $('cat').value = r.cat || 'gen';
   $('rate').value = String(r.rate || 10);
   if (r.mix && r.price) {
    setMixBanner({ total: r.price, a10: r.mix.a10, a8: r.mix.a8 });
@@ -987,10 +1331,9 @@ function updatePreview() {
  if (mode === 'fixed') estRef = Math.max(0, tax - feeVal - cashExtra);
  else if (mode === 'incl') estRef = Math.max(0, tax - inclAmt * feeVal / 100 - cashExtra);
  else estRef = Math.max(0, tax - pre * feeVal / 100 - cashExtra);
- $('livePrev').innerHTML = `<span>未稅 <b>${yen(pre)}</b> · 含稅 <b>${yen(inclAmt)}</b></span><span>預估退 <b>${yen(estRef)}</b>（${twd(estRef)}）</span>`;
+ $('livePrev').innerHTML = `<span>未稅 <b>${yen(pre)}</b> · 含稅 <b>${yen(inclAmt)}</b></span><span>預估退 <b>${yen(estRef)}</b>（${fmtCur(estRef)}）</span>`;
 }
 
-// Bug 4 fixed: strict validation
 function add() {
  const date = $('date').value.trim();
  const store = normStore($('store').value);
@@ -1007,7 +1350,6 @@ function add() {
  const name = $('name').value.trim() || '(未命名)';
  const gk = groupKeyOf(date, store);
 
- // Update or create store group metadata
  const fvStr = $('addFeeVal').value.trim();
  const prevMeta = D.groups[gk] || null;
  const sameStoreCo = prevMeta && prevMeta.co === co;
@@ -1036,7 +1378,7 @@ function add() {
  setMixBanner(null);
  clearPendingThumb();
  $('ocrbox').style.display = 'none';
- $('ocrst').textContent = '拍照或選相簿會自動辨識日期、商店、金額（首次需下載日文辨識檔約數 MB）。請核對結果。';
+ $('ocrst').textContent = '點上方「拍單掃描」或「相簿讀單」自動辨識日期、商店與金額（首次需下載日文檔）。';
  $('name').value = '';
  $('price').value = '';
  $('qty').value = '1';
@@ -1046,13 +1388,11 @@ function add() {
  toast('✔ 已新增購物紀錄');
 }
 
-// Bug 6 fixed: confirm before deleting
 function del(id) {
  const it = D.items.find(i => i.id === id);
  if (!it) return;
  if (!confirm(`確定刪除「${it.store} - ${it.name} (${yen(it.pre)})」？`)) return;
  D.items = D.items.filter(i => i.id !== id);
- // Clean up orphaned group metadata
  const usedKeys = new Set(D.items.map(i => groupKeyOf(i.date, i.store)));
  Object.keys(D.groups).forEach(k => { if (!usedKeys.has(k)) delete D.groups[k]; });
  save();
@@ -1060,7 +1400,6 @@ function del(id) {
  toast('已刪除紀錄');
 }
 
-// Feature 1: Edit any item
 function openEdit(id) {
  const it = D.items.find(i => i.id === id);
  if (!it) return;
@@ -1121,7 +1460,6 @@ function openImgModal(src) {
  $('imgModal').classList.add('on');
 }
 
-// Compute groups with BOTH 未稅價% AND 含稅價% comparison (Bug 1 + Features 1-4)
 function getGroupMeta(k, fallbackCo) {
  if (!D.groups[k]) {
   D.groups[k] = { co: fallbackCo || 0, feeMode: D.defMode || 'excl', customFee: null, extraFee: 0, payout: 'card_multi', status: 0, refNo: '', thumb: '' };
@@ -1155,7 +1493,6 @@ function groups() {
    g.incl = g.pre + g.tax;
    g.eligible = g.pre >= D.thr;
 
-   // Airport cash adds ~1.1% of pre-tax (per linshibi.com, not absorbed by 0% stores)
    g.cashExtra = (g.eligible && g.payout === 'cash_airport') ? g.pre * 0.011 : 0;
 
    if (g.feeMode === 'fixed') {
@@ -1181,7 +1518,6 @@ function groups() {
   });
 }
 
-// Group status & override updates
 function setGroupStatus(idx, st) {
  const g = groups()[idx];
  if (!g) return;
@@ -1195,20 +1531,12 @@ function updateGroupField(idx, field, val) {
  const g = groups()[idx];
  if (!g) return;
  const meta = D.groups[g.key];
- if (field === 'co') {
-  meta.co = +val || 0;
-  meta.customFee = null; // reset override to new company default
- } else if (field === 'feeMode') {
-  meta.feeMode = val;
- } else if (field === 'customFee') {
-  meta.customFee = String(val).trim() === '' ? null : Math.max(0, +val || 0);
- } else if (field === 'extraFee') {
-  meta.extraFee = Math.max(0, +val || 0);
- } else if (field === 'payout') {
-  meta.payout = val;
- } else if (field === 'refNo') {
-  meta.refNo = String(val || '').trim();
- }
+ if (field === 'co') { meta.co = +val || 0; meta.customFee = null; }
+ else if (field === 'feeMode') meta.feeMode = val;
+ else if (field === 'customFee') meta.customFee = String(val).trim() === '' ? null : Math.max(0, +val || 0);
+ else if (field === 'extraFee') meta.extraFee = Math.max(0, +val || 0);
+ else if (field === 'payout') meta.payout = val;
+ else if (field === 'refNo') meta.refNo = String(val || '').trim();
  save();
  if (field !== 'refNo' && field !== 'customFee' && field !== 'extraFee') render();
  else renderTaxSummaryOnly();
@@ -1277,14 +1605,14 @@ function budgetHtml(totalIncl) {
  const rem = budgetJpy - totalIncl;
  const cls = pct >= 100 ? 'over' : (pct >= 80 ? 'warn' : '');
  return `<div class="prog-wrap">
-  <div class="xs" style="display:flex;justify-content:space-between;font-weight:600;color:var(--txt)">
+  <div class="xs" style="display:flex;justify-content:space-between;font-weight:700;color:var(--txt)">
    <span>🎯 購物預算進度（含稅）</span>
    <span class="${pct >= 100 ? 'err' : (pct >= 80 ? 'no' : 'ok')}">${pct.toFixed(1)}%</span>
   </div>
   <div class="prog-bar"><div class="prog-fill ${cls}" style="width:${Math.min(100, pct)}%"></div></div>
-  <div class="xs" style="display:flex;justify-content:space-between">
+  <div class="xs" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px">
    <span>已花 ${yen(totalIncl)} / 預算 ${yen(budgetJpy)}</span>
-   <span>${rem >= 0 ? '剩餘 ' + yen(rem) + '（' + twd(rem) + '）' : '已超支 ' + yen(-rem)}</span>
+   <span>${rem >= 0 ? '剩餘 ' + yen(rem) + '（' + fmtCur(rem) + '）' : '已超支 ' + yen(-rem)}</span>
   </div>
  </div>`;
 }
@@ -1294,6 +1622,9 @@ function renderList() {
  const G = groups();
  const totIncl = G.reduce((s, g) => s + g.incl, 0);
  $('listBudget').innerHTML = D.budget > 0 ? `<div class="card">${budgetHtml(totIncl)}</div>` : '';
+ $('listBuddyTxt').textContent = D.items.length
+  ? `已幫你記錄 ${G.length} 間店、共 ${D.items.length} 筆商品（先付含稅 ${yen(totIncl)}）！`
+  : '仲未有紀錄～返去「新增」影張收據俾我讀啦！';
 
  const filtered = q
   ? G.map(g => ({ ...g, items: g.items.filter(i => i.store.toLowerCase().includes(q) || i.name.toLowerCase().includes(q) || i.date.includes(q)) })).filter(g => g.items.length)
@@ -1303,7 +1634,7 @@ function renderList() {
   <div class="card">
    <div class="row-c" style="justify-content:space-between;margin-bottom:6px">
     <div style="min-width:0;flex:1">
-     <b>${esc(g.store)}</b> <span class="xs">${esc(g.date)}</span>
+     <b style="font-family:var(--font-display)">${esc(g.store)}</b> <span class="xs">${esc(g.date)}</span>
      <div class="xs">${esc(CO[g.co].name)} · ${STATUS_LABELS[g.status]}</div>
     </div>
     ${g.meta.thumb ? `<img class="thumb" src="${g.meta.thumb}" alt="收據" onclick="openImgModal(this.src)">` : ''}
@@ -1320,7 +1651,7 @@ function renderList() {
       <button type="button" class="ic-btn del" aria-label="刪除" onclick="del(${i.id})">🗑</button>
      </div>
     </div>`).join('')}
-   <div class="xs" style="margin-top:8px;display:flex;justify-content:space-between;border-top:1px solid #f0f0f2;padding-top:6px">
+   <div class="xs" style="margin-top:8px;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:6px">
     <span>未稅小計 <b>${yen(g.pre)}</b></span>
     <span>先付含稅 <b>${yen(g.incl)}</b></span>
    </div>
@@ -1341,15 +1672,20 @@ function renderTaxSummaryOnly() {
  const st2 = G.filter(g => g.status === 2).reduce((s, g) => s + g.refund, 0);
  const st0 = Math.max(0, totRef - st1 - st2);
 
- $('fxPill').textContent = `1 JPY = ${Number(D.fx).toFixed(D.fx >= 1 ? 2 : 4)} ${D.cur}`;
+ const fxShort = `${Number(D.fx).toFixed(D.fx >= 1 ? 2 : 4)} ${D.cur}`;
+ $('hdrCur').textContent = D.cur;
+ $('fxPill').textContent = `1 JPY = ${fxShort}`;
+ $('stripRefund').textContent = `${yen(totRef)} (${fmtCur(totRef)})`;
+ $('stripFx').textContent = `1¥ = ${fxShort}`;
+
  $('sumRefund').textContent = yen(totRef);
- $('sumTwd').textContent = `≈ ${twd(totRef)}`;
+ $('sumTwd').textContent = `≈ ${fmtCur(totRef)}`;
  $('sumIncl').textContent = yen(totIncl);
- $('sumInclTwd').textContent = twd(totIncl);
+ $('sumInclTwd').textContent = fmtCur(totIncl);
  $('sumPre').textContent = yen(totPre);
- $('sumPreTwd').textContent = twd(totPre);
+ $('sumPreTwd').textContent = fmtCur(totPre);
  $('sumNet').textContent = yen(totNet);
- $('sumNetTwd').textContent = twd(totNet);
+ $('sumNetTwd').textContent = fmtCur(totNet);
 
  $('sumRefExcl').textContent = yen(totRefExcl);
  $('sumFeeExcl').textContent = `平台費約 ${yen(totFeeExcl)}`;
@@ -1357,14 +1693,16 @@ function renderTaxSummaryOnly() {
  $('sumFeeIncl').textContent = `平台費約 ${yen(totFeeIncl)}`;
  const diff = Math.round(totRefExcl - totRefIncl);
  $('sumCmpDiff').textContent = diff > 0
-  ? `💡 相同費率下，以「含稅價 %」扣費比「未稅價 %」多扣約 ${yen(diff)}（${twd(diff)}）。定額費率店家兩欄相同。`
+  ? `💡 相同費率下，以「含稅價 %」扣費比「未稅價 %」多扣約 ${yen(diff)}（${fmtCur(diff)}）。定額費率店家兩欄相同。`
   : '目前尚無百分比費率差異（0% 吸收或定額費率店家不受基準影響）。';
  $('sumStage').textContent = `⏳ 待查核 ${yen(st0)} · 🛂 已查核待撥 ${yen(st1)} · ✅ 已入帳 ${yen(st2)}`;
  $('taxBudget').innerHTML = budgetHtml(totIncl);
+ $('taxBuddyTxt').textContent = totRef > 0
+  ? `目前可退 ${yen(totRef)}（約 ${fmtCur(totRef)}）！記得離境前掃護照過綠燈～`
+  : '未稅價 % 同含稅價 % 幫你並排對比，仲識算機場現金差額！';
 }
 
 function render() {
- // Datalist of past stores
  $('stores').innerHTML = [...new Set(D.items.map(i => i.store))].map(s => `<option value="${esc(s)}">`).join('');
  renderList();
  renderTaxSummaryOnly();
@@ -1384,12 +1722,12 @@ function render() {
     <div class="xs" style="font-weight:700;color:var(--txt)">💰 定額手續費換算對比（${yen(g.feeVal)}）</div>
     <div class="cmp-row">
      <div class="cmp-col act">
-      <div class="tag"><span>相當於未稅價 %</span><span class="pill red">實際套用</span></div>
+      <div class="tag"><span>相當未稅 %</span><span class="pill red">套用中</span></div>
       <div class="val">${g.effPctExcl.toFixed(2)}%</div>
-      <div class="xs">實退 ${yen(g.refund)}（${twd(g.refund)}）</div>
+      <div class="xs">實退 ${yen(g.refund)}（${fmtCur(g.refund)}）</div>
      </div>
      <div class="cmp-col">
-      <div class="tag"><span>相當於含稅價 %</span></div>
+      <div class="tag"><span>相當含稅 %</span></div>
       <div class="val">${g.effPctIncl.toFixed(2)}%</div>
       <div class="xs">買越多比例越低</div>
      </div>
@@ -1401,12 +1739,12 @@ function render() {
      <div class="cmp-col ${g.feeMode === 'excl' ? 'act' : ''}">
       <div class="tag"><span>未稅價 %</span>${g.feeMode === 'excl' ? '<span class="pill red">套用中</span>' : ''}</div>
       <div class="val">${yen(g.refundExcl)}</div>
-      <div class="xs">扣 ${yen(g.feeExcl)} · ${twd(g.refundExcl)}</div>
+      <div class="xs">扣 ${yen(g.feeExcl)} · ${fmtCur(g.refundExcl)}</div>
      </div>
      <div class="cmp-col ${g.feeMode === 'incl' ? 'act' : ''}">
       <div class="tag"><span>含稅價 %</span>${g.feeMode === 'incl' ? '<span class="pill red">套用中</span>' : ''}</div>
       <div class="val">${yen(g.refundIncl)}</div>
-      <div class="xs">扣 ${yen(g.feeIncl)} · ${twd(g.refundIncl)}</div>
+      <div class="xs">扣 ${yen(g.feeIncl)} · ${fmtCur(g.refundIncl)}</div>
      </div>
     </div>
     ${Math.abs(g.refundExcl - g.refundIncl) >= 1 ? `<div class="xs" style="margin-top:4px">兩種計法相差 <b>${yen(Math.abs(g.refundExcl - g.refundIncl))}</b>（有效實退率約 ${effRate.toFixed(2)}%）</div>` : ''}
@@ -1420,7 +1758,7 @@ function render() {
   <div class="card">
    <div class="row-c" style="justify-content:space-between">
     <div style="min-width:0;flex:1">
-     <div style="font-size:16px;font-weight:700;word-break:break-word">${esc(g.store)}</div>
+     <div style="font-family:var(--font-display);font-size:16px;font-weight:900;word-break:break-word">${esc(g.store)}</div>
      <div class="xs">${esc(g.date)} · ${esc(CO[g.co].name)}（${feeDesc}）· ${esc(PAYOUTS[g.payout]?.short || '')}</div>
     </div>
     ${g.meta.thumb ? `<img class="thumb" src="${g.meta.thumb}" alt="收據" onclick="openImgModal(this.src)">` : ''}
@@ -1437,7 +1775,7 @@ function render() {
    ${g.eligible ? `
    <div class="item">
     <span class="sm">預估實拿退稅 → 實花成本</span>
-    <span><b style="color:var(--red)">${yen(g.refund)}</b> <span class="xs">→ 實花 ${yen(g.netCost)}</span></span>
+    <span><b style="color:var(--accent)">${yen(g.refund)}</b> <span class="xs">→ 實花 ${yen(g.netCost)}</span></span>
    </div>` : ''}
 
    ${cmpBlock}
@@ -1479,8 +1817,8 @@ function render() {
       </select>
      </div>
      <div>
-      <label>額外提領/匯款費 (¥)</label>
-      <input type="number" min="0" step="1" inputmode="numeric" value="${g.extraFee || ''}" placeholder="0（如OCEAN ¥180）" onchange="updateGroupField(${idx},'extraFee',this.value);render()">
+      <label>額外提領費 (¥)</label>
+      <input type="number" min="0" step="1" inputmode="numeric" value="${g.extraFee || ''}" placeholder="0（如 ¥180）" onchange="updateGroupField(${idx},'extraFee',this.value);render()">
      </div>
     </div>
     <label>退稅單號 / 備註</label>
@@ -1513,16 +1851,14 @@ function renderFxBoard() {
  el.innerHTML = Object.entries(CURRENCIES).map(([code, meta]) => {
   const r = (D.fxRates && D.fxRates[code]) || meta.def;
   const active = code === D.cur;
-  return `<div style="background:${active ? '#fff5f5' : '#f8f8fa'};border:1px solid ${active ? '#ffb3b9' : '#e5e5ea'};border-radius:8px;padding:6px 8px;cursor:pointer" onclick="$('cur').value='${code}';onCurChange()">
+  return `<div style="background:${active ? 'var(--accent-soft)' : 'var(--chip)'};border:1px solid ${active ? 'var(--accent-ring)' : 'var(--line)'};border-radius:10px;padding:7px 8px;cursor:pointer" onclick="$('cur').value='${code}';onCurChange()">
    <div style="font-weight:700;color:var(--txt)">${esc(code)} ${active ? '✓' : ''}</div>
    <div>1¥ = ${r >= 1 ? r.toFixed(2) : r.toFixed(4)}</div>
-   <div style="color:var(--red);font-weight:600">¥10,000 ≈ ${fmtCur(10000, code)}</div>
+   <div style="color:var(--accent);font-weight:700">¥10,000 ≈ ${fmtCur(10000, code)}</div>
   </div>`;
  }).join('');
  const st = $('fxStatus');
- if (st) {
-  st.textContent = `📡 ${formatAge(D.fxFetchedAt)}${D.fxManual ? '（目前使用手動匯率）' : ''}`;
- }
+ if (st) st.textContent = `📡 ${formatAge(D.fxFetchedAt)}${D.fxManual ? '（目前使用手動匯率）' : ''}`;
 }
 
 function onCurChange() {
@@ -1592,7 +1928,6 @@ async function fetchLiveFx(force = false) {
  }
 }
 
-// Bug 9 fixed: always re-sync settings inputs cleanly with step="0.01"
 function syncSettingsForm() {
  $('cur').value = D.cur || 'TWD';
  $('fxLabel').textContent = `匯率：1 日圓 = ? ${curMeta().name}`;
@@ -1605,6 +1940,7 @@ function syncSettingsForm() {
   <label for="fee-${i}">${esc(c.name)} <span class="xs">（${esc(c.deadline)}）</span></label>
   <input id="fee-${i}" type="number" min="0" max="100" step="0.01" inputmode="decimal" data-i="${i}" value="${D.fees[i] ?? c.defFee}">
  `).join('');
+ renderIpCards('setIpGrid', false);
  renderFxBoard();
  updateStorageInfo();
 }
@@ -1618,7 +1954,6 @@ function resetDefaultFees() {
  toast('✔ 已還原預設費率');
 }
 
-// Bug 4 fixed: validate fx > 0, thr >= 0 (0 allowed!), fees 0..100, budget >= 0
 function saveSet() {
  const cur = $('cur').value;
  const fx = +$('fx').value;
@@ -1664,7 +1999,6 @@ function updateStorageInfo() {
  } catch (e) {}
 }
 
-// Bug 8 + Feature 7: properly escaped CSV + JSON backup/restore + iOS Web Share API
 async function shareOrDownload(content, filename, mime) {
  const blob = new Blob([content], { type: mime });
  try {
@@ -1733,6 +2067,7 @@ function importJson(el) {
    if (!confirm(`確定還原備份？將載入 ${incoming.items.length} 筆紀錄並覆蓋目前資料。`)) return;
    localStorage.setItem(K, JSON.stringify(incoming));
    D = loadData();
+   applyTheme(D.theme);
    syncSettingsForm();
    render();
    toast(`✔ 已還原 ${D.items.length} 筆紀錄`);
@@ -1756,7 +2091,7 @@ function clearThumbs() {
 }
 
 function clearAllData() {
- if (!confirm('確定清除所有購物紀錄、收據與分店設定？（匯率與公司預設費率會保留）')) return;
+ if (!confirm('確定清除所有購物紀錄、收據與分店設定？（匯率、IP造型與公司預設費率會保留）')) return;
  D.items = [];
  D.groups = {};
  save();
@@ -1764,9 +2099,8 @@ function clearAllData() {
  toast('已清除所有資料');
 }
 
-// Offline status indicator + Service Worker registration (Bug 3 fixed)
 function updateNetBadge() {
- $('netBadge').textContent = navigator.onLine ? '2026 新制版' : '離線模式';
+ $('netBadge').textContent = navigator.onLine ? '2026 新制' : '離線模式';
 }
 window.addEventListener('online', updateNetBadge);
 window.addEventListener('offline', updateNetBadge);
@@ -1778,9 +2112,10 @@ if ('serviceWorker' in navigator) {
  });
 }
 
-// Initial render + 12h real-time FX sync
+// Initial boot
 $('conote').textContent = CO[0].note;
 $('addFeeVal').placeholder = `預設 ${D.fees[0]}%`;
+applyTheme(D.theme);
 syncSettingsForm();
 render();
 updatePreview();

@@ -1,11 +1,14 @@
-const CACHE_NAME = 'tokyo-taxfree-v4';
+const CACHE_NAME = 'tokyo-taxfree-v5';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './ip-general.jpg',
+  './ip-male.jpg',
+  './ip-female.jpg'
 ];
 
 self.addEventListener('install', event => {
@@ -28,7 +31,6 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML/navigation so updates load immediately when online, cache fallback offline
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     event.respondWith(
       fetch(req)
@@ -44,7 +46,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Cache-first for static icons/manifest
   event.respondWith(
     caches.match(req).then(cached => cached || fetch(req).then(res => {
       if (res && res.ok) {
