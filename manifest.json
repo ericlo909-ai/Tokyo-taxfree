@@ -1,0 +1,24 @@
+{
+  "name": "東京購物退稅助手",
+  "short_name": "東京退稅",
+  "description": "2026日本退稅新制專用：購物記帳、OCR單據掃描、含稅/未稅手續費對比與機場退稅追蹤",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f2f7",
+  "theme_color": "#e60012",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
