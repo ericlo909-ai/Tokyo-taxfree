@@ -335,9 +335,25 @@ details.g-edit[open] summary{margin-bottom:6px}
 <!-- ==================== TAB 4: 設定 ==================== -->
 <section id="t-set" class="tab">
  <div class="card">
-  <div class="card-title">💱 匯率、預算與門檻</div>
-  <label for="fx">匯率：1 日圓 = ? 台幣</label>
-  <input id="fx" type="number" min="0.0001" step="0.0001" inputmode="decimal">
+  <div class="card-title">
+   <span>💱 亞洲貨幣匯率、預算與門檻</span>
+   <button type="button" class="sm-btn sec" id="btnFxSync" onclick="fetchLiveFx(true)">🔄 更新即時匯率</button>
+  </div>
+  <div class="xs" id="fxStatus" style="margin-bottom:8px">正在檢查 12 小時內即時匯率…</div>
+  <div class="row">
+   <div>
+    <label for="cur">換算顯示幣別</label>
+    <select id="cur" onchange="onCurChange()"></select>
+   </div>
+   <div>
+    <label for="fx" id="fxLabel">匯率：1 日圓 = ?</label>
+    <input id="fx" type="number" min="0.00001" step="0.0001" inputmode="decimal">
+   </div>
+  </div>
+  <details style="margin-top:8px">
+   <summary class="xs" style="cursor:pointer;color:var(--blue);font-weight:600">🌏 查看亞洲各國即時匯率一覽（以 ¥10,000 試算）</summary>
+   <div id="fxBoard" class="xs" style="margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>
+  </details>
 
   <div class="row">
    <div>
@@ -346,10 +362,7 @@ details.g-edit[open] summary{margin-bottom:6px}
    </div>
    <div>
     <label for="budgetCur">預算幣別</label>
-    <select id="budgetCur">
-     <option value="JPY">日圓 (¥)</option>
-     <option value="TWD">台幣 (NT$)</option>
-    </select>
+    <select id="budgetCur"></select>
    </div>
   </div>
 
@@ -501,10 +514,34 @@ const PRESETS = [
  { label:'AEON 1.5%', store:'AEON Mall', co:4, mode:'excl', fee:1.5, cat:'con' }
 ];
 
+const CURRENCIES = {
+ HKD: { name:'港幣 (HK$)', sym:'HK$', dec:1, def:0.0485 },
+ MOP: { name:'澳門幣 (MOP$)', sym:'MOP$', dec:1, def:0.0499 },
+ TWD: { name:'新台幣 (NT$)', sym:'NT$', dec:0, def:0.2048 },
+ CNY: { name:'人民幣 (CN¥)', sym:'CN¥', dec:1, def:0.0415 },
+ SGD: { name:'新加坡幣 (S$)', sym:'S$', dec:2, def:0.0080 },
+ MYR: { name:'馬來西亞令吉 (RM)', sym:'RM', dec:1, def:0.0258 },
+ KRW: { name:'韓元 (₩)', sym:'₩', dec:0, def:8.2780 },
+ THB: { name:'泰銖 (฿)', sym:'฿', dec:0, def:0.2108 },
+ PHP: { name:'菲律賓披索 (₱)', sym:'₱', dec:0, def:0.3973 },
+ VND: { name:'越南盾 (₫)', sym:'₫', dec:0, def:161.32 },
+ IDR: { name:'印尼盾 (Rp)', sym:'Rp', dec:0, def:113.97 },
+ USD: { name:'美元 (US$)', sym:'US$', dec:2, def:0.0062 }
+};
+const FX_TTL = 12 * 60 * 60 * 1000; // 12 hours
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
-const twd = n => 'NT$' + Math.round(n * D.fx).toLocaleString('en-US');
+const curMeta = code => CURRENCIES[code || D.cur] || CURRENCIES.TWD;
+const fmtCur = (jpyAmt, code) => {
+ const c = curMeta(code);
+ const rate = (!code || code === D.cur) ? D.fx : ((D.fxRates && D.fxRates[code]) || c.def);
+ const val = jpyAmt * rate;
+ const rounded = c.dec > 0 ? Number(val.toFixed(c.dec)) : Math.round(val);
+ return c.sym + rounded.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: c.dec });
+};
+const twd = n => fmtCur(n);
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 const normStore = s => String(s || '').trim().replace(/\s+/g, ' ');
 const groupKeyOf = (date, store) => `${date}|${normStore(store).toLowerCase()}`;
@@ -519,10 +556,20 @@ function toast(msg, ms = 2400) {
 }
 
 // Resilient localStorage load + v3 migration (Bug 12 & Bug 6 fixed)
+function defaultRates() {
+ const r = {};
+ Object.entries(CURRENCIES).forEach(([k, v]) => r[k] = v.def);
+ return r;
+}
+
 function defaultData() {
  const fees = {};
  CO.forEach((c, i) => fees[i] = c.defFee);
- return { v3:1, items:[], groups:{}, fx:0.21, fees, thr:5000, defMode:'excl', budget:0, budgetCur:'JPY' };
+ return {
+  v3:1, items:[], groups:{}, cur:'TWD', fx:CURRENCIES.TWD.def,
+  fxRates:defaultRates(), fxFetchedAt:0, fxSourceTime:'', fxManual:false,
+  fees, thr:5000, defMode:'excl', budget:0, budgetCur:'JPY'
+ };
 }
 
 function loadData() {
@@ -537,6 +584,8 @@ function loadData() {
  d.items = Array.isArray(d.items) ? d.items : [];
  d.groups = (d.groups && typeof d.groups === 'object') ? d.groups : {};
  d.fees = (d.fees && typeof d.fees === 'object') ? d.fees : {};
+ d.fxRates = Object.assign(defaultRates(), (raw.fxRates && typeof raw.fxRates === 'object') ? raw.fxRates : {});
+ if (!CURRENCIES[d.cur]) d.cur = 'TWD';
  if (!raw.v3) {
   // Migrate v2 company indices: old 4 (Ocean) -> 5, old 5 (Other) -> 6
   const mapCo = c => c === 4 ? 5 : (c === 5 ? 6 : (c >= 0 && c <= 3 ? c : 0));
@@ -579,6 +628,9 @@ $('co').innerHTML = coOpts;
 $('ed-co').innerHTML = coOpts;
 $('addPayout').innerHTML = Object.entries(PAYOUTS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
 $('presetChips').innerHTML = PRESETS.map((p, i) => `<button type="button" class="chip" data-p="${i}" onclick="applyPreset(${i})">${esc(p.label)}</button>`).join('');
+const curOpts = Object.entries(CURRENCIES).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
+$('cur').innerHTML = curOpts;
+$('budgetCur').innerHTML = `<option value="JPY">日圓 (¥)</option>` + curOpts;
 
 let activePreset = -1;
 function applyPreset(idx) {
@@ -1219,7 +1271,8 @@ function budgetHtml(totalIncl) {
    <button type="button" class="sm-btn sec" onclick="switchTab('set')">設定預算</button>
   </div>`;
  }
- const budgetJpy = D.budgetCur === 'TWD' ? (b / D.fx) : b;
+ const budgetRate = D.budgetCur === 'JPY' ? 1 : (D.budgetCur === D.cur ? D.fx : ((D.fxRates && D.fxRates[D.budgetCur]) || (CURRENCIES[D.budgetCur]?.def || D.fx)));
+ const budgetJpy = D.budgetCur === 'JPY' ? b : (b / budgetRate);
  const pct = Math.min(999, budgetJpy > 0 ? (totalIncl / budgetJpy * 100) : 0);
  const rem = budgetJpy - totalIncl;
  const cls = pct >= 100 ? 'over' : (pct >= 80 ? 'warn' : '');
@@ -1288,7 +1341,7 @@ function renderTaxSummaryOnly() {
  const st2 = G.filter(g => g.status === 2).reduce((s, g) => s + g.refund, 0);
  const st0 = Math.max(0, totRef - st1 - st2);
 
- $('fxPill').textContent = `匯率 ${D.fx}`;
+ $('fxPill').textContent = `1 JPY = ${Number(D.fx).toFixed(D.fx >= 1 ? 2 : 4)} ${D.cur}`;
  $('sumRefund').textContent = yen(totRef);
  $('sumTwd').textContent = `≈ ${twd(totRef)}`;
  $('sumIncl').textContent = yen(totIncl);
@@ -1443,8 +1496,106 @@ function render() {
  updateStorageInfo();
 }
 
+function formatAge(ms) {
+ if (!ms) return '尚未連線更新（使用內建參考匯率）';
+ const diffMin = Math.max(0, Math.round((Date.now() - ms) / 60000));
+ const dt = new Date(ms);
+ const hm = dt.toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit', hour12: false });
+ if (diffMin < 1) return `剛剛更新（${hm} · 12小時內即時匯率）`;
+ if (diffMin < 60) return `${diffMin} 分鐘前更新（${hm} · 12小時內即時匯率）`;
+ const hrs = (diffMin / 60).toFixed(1).replace(/\.0$/, '');
+ return `${hrs} 小時前更新（${hm}${diffMin <= 720 ? ' · 12小時內有效' : ' · 建議更新'}）`;
+}
+
+function renderFxBoard() {
+ const el = $('fxBoard');
+ if (!el) return;
+ el.innerHTML = Object.entries(CURRENCIES).map(([code, meta]) => {
+  const r = (D.fxRates && D.fxRates[code]) || meta.def;
+  const active = code === D.cur;
+  return `<div style="background:${active ? '#fff5f5' : '#f8f8fa'};border:1px solid ${active ? '#ffb3b9' : '#e5e5ea'};border-radius:8px;padding:6px 8px;cursor:pointer" onclick="$('cur').value='${code}';onCurChange()">
+   <div style="font-weight:700;color:var(--txt)">${esc(code)} ${active ? '✓' : ''}</div>
+   <div>1¥ = ${r >= 1 ? r.toFixed(2) : r.toFixed(4)}</div>
+   <div style="color:var(--red);font-weight:600">¥10,000 ≈ ${fmtCur(10000, code)}</div>
+  </div>`;
+ }).join('');
+ const st = $('fxStatus');
+ if (st) {
+  st.textContent = `📡 ${formatAge(D.fxFetchedAt)}${D.fxManual ? '（目前使用手動匯率）' : ''}`;
+ }
+}
+
+function onCurChange() {
+ const code = $('cur').value;
+ if (!CURRENCIES[code]) return;
+ D.cur = code;
+ D.fxManual = false;
+ D.fx = Number(((D.fxRates && D.fxRates[code]) || CURRENCIES[code].def).toFixed(CURRENCIES[code].def >= 1 ? 3 : 5));
+ $('fxLabel').textContent = `匯率：1 日圓 = ? ${CURRENCIES[code].name}`;
+ $('fx').value = D.fx;
+ save();
+ renderFxBoard();
+ render();
+ updatePreview();
+ toast(`已切換幣別：${CURRENCIES[code].name}`);
+}
+
+async function fetchLiveFx(force = false) {
+ const stale = !D.fxFetchedAt || (Date.now() - D.fxFetchedAt > FX_TTL);
+ if (!force && !stale) { renderFxBoard(); return; }
+ if (typeof fetch !== 'function') { renderFxBoard(); return; }
+ const btn = $('btnFxSync');
+ const st = $('fxStatus');
+ if (btn) btn.disabled = true;
+ if (st) st.textContent = '📡 正在抓取 12 小時內網上即時匯率…';
+ try {
+  let rates = null, srcTime = '';
+  try {
+   const res = await fetch('https://open.er-api.com/v6/latest/JPY');
+   if (res.ok) {
+    const j = await res.json();
+    if (j && j.rates && j.rates.TWD) { rates = j.rates; srcTime = j.time_last_update_utc || ''; }
+   }
+  } catch (e) {}
+  if (!rates) {
+   const res2 = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/jpy.json');
+   if (res2.ok) {
+    const j2 = await res2.json();
+    if (j2 && j2.jpy) {
+     rates = {};
+     Object.keys(CURRENCIES).forEach(k => { if (j2.jpy[k.toLowerCase()]) rates[k] = j2.jpy[k.toLowerCase()]; });
+     srcTime = j2.date || '';
+    }
+   }
+  }
+  if (!rates) throw new Error('無法連線至匯率伺服器');
+  Object.keys(CURRENCIES).forEach(k => {
+   if (rates[k] && Number.isFinite(+rates[k])) D.fxRates[k] = +rates[k];
+  });
+  D.fxFetchedAt = Date.now();
+  D.fxSourceTime = srcTime;
+  if (force || !D.fxManual) {
+   D.fxManual = false;
+   const r = D.fxRates[D.cur] || CURRENCIES[D.cur].def;
+   D.fx = Number(r.toFixed(r >= 1 ? 3 : 5));
+  }
+  save();
+  syncSettingsForm();
+  render();
+  updatePreview();
+  if (force) toast(`✔ 已更新即時匯率（1 JPY = ${D.fx} ${D.cur}）`);
+ } catch (e) {
+  if (st) st.textContent = `⚠️ 即時匯率暫時無法連線，沿用快取匯率（${formatAge(D.fxFetchedAt)}）`;
+  if (force) toast('⚠️ 無法更新即時匯率，請檢查網路');
+ } finally {
+  if (btn) btn.disabled = false;
+ }
+}
+
 // Bug 9 fixed: always re-sync settings inputs cleanly with step="0.01"
 function syncSettingsForm() {
+ $('cur').value = D.cur || 'TWD';
+ $('fxLabel').textContent = `匯率：1 日圓 = ? ${curMeta().name}`;
  $('fx').value = D.fx;
  $('budget').value = D.budget || '';
  $('budgetCur').value = D.budgetCur || 'JPY';
@@ -1454,6 +1605,7 @@ function syncSettingsForm() {
   <label for="fee-${i}">${esc(c.name)} <span class="xs">（${esc(c.deadline)}）</span></label>
   <input id="fee-${i}" type="number" min="0" max="100" step="0.01" inputmode="decimal" data-i="${i}" value="${D.fees[i] ?? c.defFee}">
  `).join('');
+ renderFxBoard();
  updateStorageInfo();
 }
 
@@ -1468,6 +1620,7 @@ function resetDefaultFees() {
 
 // Bug 4 fixed: validate fx > 0, thr >= 0 (0 allowed!), fees 0..100, budget >= 0
 function saveSet() {
+ const cur = $('cur').value;
  const fx = +$('fx').value;
  const thrRaw = $('thr').value.trim();
  const thr = thrRaw === '' ? 5000 : +thrRaw;
@@ -1485,14 +1638,19 @@ function saveSet() {
  });
  if (badFee) { toast('⚠️ 手續費率須介於 0% ～ 100%'); return; }
 
+ const autoRate = Number(((D.fxRates && D.fxRates[cur]) || CURRENCIES[cur].def).toFixed(CURRENCIES[cur].def >= 1 ? 3 : 5));
+ D.cur = cur;
  D.fx = fx;
+ D.fxManual = Math.abs(fx - autoRate) > 0.00005;
  D.thr = thr;
  D.budget = budget;
  D.budgetCur = $('budgetCur').value;
  D.defMode = $('defMode').value;
  D.fees = newFees;
  save();
+ renderFxBoard();
  render();
+ updatePreview();
  toast('✔ 設定已儲存');
 }
 
@@ -1536,18 +1694,20 @@ function exportCsv() {
  const G = groups();
  const gMap = {};
  G.forEach(g => gMap[g.key] = g);
- const rows = [['日期','商店','商品','類別','未稅日圓','稅率(%)','含稅日圓','退稅公司','計費基準','手續費設定','收款方式','退稅狀態','單號/備註','整店預估退稅(¥)','整店預估退稅(NT$)']];
+ const rows = [['日期','商店','商品','類別','未稅日圓','稅率(%)','含稅日圓','退稅公司','計費基準','手續費設定','收款方式','退稅狀態','單號/備註','整店預估退稅(¥)',`整店預估退稅(${D.cur})`]];
  D.items.forEach(i => {
   const g = gMap[groupKeyOf(i.date, i.store)];
   const incl = Math.round(i.pre * (1 + i.rate / 100));
   const modeLabel = g.feeMode === 'fixed' ? '定額¥' : (g.feeMode === 'incl' ? '含稅價%' : '未稅價%');
+  const dec = curMeta().dec;
+  const homeRefund = dec > 0 ? Number((g.refund * D.fx).toFixed(dec)) : Math.round(g.refund * D.fx);
   rows.push([
    i.date, i.store, i.name, i.cat === 'con' ? '消耗品' : '一般品',
    i.pre, i.rate, incl,
    CO[g.co].name, modeLabel, g.feeVal,
    PAYOUTS[g.payout]?.short || '',
    STATUS_LABELS[g.status], g.meta.refNo || '',
-   Math.round(g.refund), Math.round(g.refund * D.fx)
+   Math.round(g.refund), homeRefund
   ]);
  });
  const csv = '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\n');
@@ -1618,12 +1778,13 @@ if ('serviceWorker' in navigator) {
  });
 }
 
-// Initial render
+// Initial render + 12h real-time FX sync
 $('conote').textContent = CO[0].note;
 $('addFeeVal').placeholder = `預設 ${D.fees[0]}%`;
 syncSettingsForm();
 render();
 updatePreview();
+fetchLiveFx(false);
 </script>
 </body>
 </html>
