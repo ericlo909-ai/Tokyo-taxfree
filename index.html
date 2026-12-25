@@ -326,6 +326,23 @@ details.g-edit[open] summary{margin-bottom:6px}
 }
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* Fee Cheat-Sheet Modal & Category Pills */
+.cat-pills{display:flex;gap:5px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.cat-pills::-webkit-scrollbar{display:none}
+.cat-pill{
+ flex:0 0 auto;width:auto;margin:0;padding:4px 10px;border-radius:99px;
+ background:transparent;color:var(--sub);font-size:12px;font-weight:700;
+ font-family:var(--font-display);border:1px solid var(--line);white-space:nowrap;
+}
+.cat-pill.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.guide-hero{background:var(--accent-soft);border:1px solid var(--accent-ring);border-radius:12px;padding:9px 11px;font-size:12.5px;font-weight:700;color:var(--txt);margin-bottom:10px;text-align:center}
+.guide-sec{font-family:var(--font-display);font-size:13.5px;font-weight:900;color:var(--accent);margin:12px 0 5px;padding-bottom:3px;border-bottom:1.5px solid var(--accent-soft)}
+.guide-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:12.5px}
+.guide-row:last-child{border:0}
+.guide-tbl{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}
+.guide-tbl th,.guide-tbl td{border:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.guide-tbl th{background:var(--chip);font-family:var(--font-display);font-weight:800;white-space:nowrap}
+
 .tab{display:none}.tab.on{display:block}
 </style>
 </head>
@@ -404,7 +421,11 @@ details.g-edit[open] summary{margin-bottom:6px}
    <div class="xs" id="ocrst" style="margin-top:5px">點上方「拍單掃描」或「相簿讀單」自動辨識日期、商店與金額（首次需下載日文檔）。</div>
    <details id="ocrbox" style="display:none;margin-top:6px"><summary class="xs" style="cursor:pointer;color:var(--blue)">查看辨識原文</summary><pre id="ocrtxt" class="xs" style="white-space:pre-wrap;background:#f8f8fa;padding:8px;border-radius:8px;max-height:180px;overflow:auto"></pre></details>
 
-   <label style="margin-top:12px">⚡ 熱門東京店家一鍵快選（2026最新費率）</label>
+   <div class="row-c" style="justify-content:space-between;margin-top:12px">
+    <label style="margin:0">⚡ 熱門店家一鍵快選（2026/12/24 更新）</label>
+    <button type="button" class="sm-btn sec" onclick="openGuideModal()">📋 查全表</button>
+   </div>
+   <div class="cat-pills" id="presetCats"></div>
    <div class="chips" id="presetChips"></div>
 
    <label for="date">日期</label>
@@ -554,11 +575,15 @@ details.g-edit[open] summary{margin-bottom:6px}
  <div id="groups"></div>
 
  <div class="card xs" style="line-height:1.6">
-  <div style="font-family:var(--font-display);font-weight:900;color:var(--txt);margin-bottom:4px">📌 2026 年 11 月日本退稅新制攻略提醒</div>
-  • <b>先付後退＋取消密封袋</b>：店內先付含稅價，不再分一般品／消耗品門檻，也不用密封袋；但須於購物後 <b>90 天內本人攜帶出境</b>，<b>同一張購物單少帶一件整張不退</b>。<br>
-  • <b>機場海關查核</b>：托運行李前先在機場大廳 <b>TAX REFUND 機台掃護照</b>（綠燈通過、紅燈人工查驗）。<br>
-  • <b>機場領現位置與加收費</b>：僅<b>成田 T1/T2</b> 領現機在管制區外；<b>羽田、成田 T3 及其他機場</b>皆在管制區內。領現另收約 <b>1%～1.1%</b>（0% 店家不吸收）。<br>
-  • <b>省錢避坑</b>：優先用<b>日圓雙幣卡或 JCB</b> 退卡少匯差；J-TaxRefund 驗證姓名須「<b>先姓後名</b>」；PIE VAT <b>不支援領現</b>；JPrefund 領現須先註冊掃碼指定。
+  <div class="row-c" style="justify-content:space-between;margin-bottom:6px">
+   <span style="font-family:var(--font-display);font-weight:900;font-size:14px;color:var(--txt)">📌 日本退稅新制重點（2026/12/24 更新）</span>
+   <button type="button" class="sm-btn out" onclick="openGuideModal()">📋 費率懶人包</button>
+  </div>
+  • <b>手續費差很大</b>：同樣買未稅 ¥10,000，<b>唐吉訶德退 ¥1,000</b>，高島屋部分門市退 ¥770；退稅平台由店家決定，不可自選。<br>
+  • <b>當天完成登記</b>：購物當天就把 QR Code／App 登記弄好，別全留到回程！尤其 <b>PIE VAT 須當日在店內完成 App 登記</b>。<br>
+  • <b>現金退款限制</b>：<b>PIE VAT 與 Ocean 皆不提供現金退款</b>；J-TaxRefund／JPrefund 支援指定機場現金（另收約 1%～1.1%）；Global Blue 部分機場與友都八喜大門市可領現。<br>
+  • <b>90 天內出境查核</b>：托運前先在機場大廳 <b>TAX REFUND 機台掃護照過綠燈</b>；取消密封袋，但<b>同一張單少帶一件整張不退</b>。<br>
+  • <b>省錢避坑</b>：優先綁 <b>JCB 或日圓雙幣卡</b>少匯差；J-TaxRefund 姓名驗證須「<b>先姓後名</b>」；百貨精品高額消費可現場詢問是否有費率優惠。
  </div>
 </section>
 
@@ -697,6 +722,32 @@ details.g-edit[open] summary{margin-bottom:6px}
  </div>
 </div>
 
+<!-- 2026/12/24 Fee Cheat-Sheet & 5-Platform Comparison Modal -->
+<div class="modal-bg" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle" onclick="if(event.target===this)closeModal('guideModal')">
+ <div class="modal">
+  <div class="card-title">
+   <span id="guideModalTitle">📋 2026/12/24 退稅手續費全整理</span>
+   <button type="button" class="sm-btn sec" onclick="closeModal('guideModal')">關閉</button>
+  </div>
+  <div class="guide-hero">同樣買 ¥10,000（未稅）：唐吉訶德退 <b>¥1,000</b> ｜ 高島屋部分門市退 <b>¥770</b></div>
+  <input id="guideQ" type="search" placeholder="🔍 搜尋店家（如：3COINS、松屋、Yodobashi、LV…）" oninput="renderGuideModal()" style="margin-bottom:8px">
+  <div class="xs" style="margin-bottom:6px">以下百分比皆以<b>未稅金額</b>計算（例：10%稅 − 2.3%費 = 退 7.7%）；點「套用」可直接帶入記帳。</div>
+  <div id="guideBody"></div>
+  <div class="guide-sec">⑧ 五大退稅平台比較（由店家決定，不可自選）</div>
+  <table class="guide-tbl">
+   <thead><tr><th>平台</th><th>手續費</th><th>登錄方式／期限</th><th>現金退款</th></tr></thead>
+   <tbody>
+    <tr><td><b>J-TaxRefund</b></td><td>依店家 0–4%</td><td>掃碼網頁・180日內</td><td>機場現金可</td></tr>
+    <tr><td><b>Global Blue</b></td><td>多為 2.3%</td><td>App／店員代辦</td><td>部分機場及市區可</td></tr>
+    <tr><td><b>JPrefund</b></td><td>0.5–3.5%</td><td>掃碼網頁・200日內</td><td>機場現金可</td></tr>
+    <tr><td><b>PIE VAT</b></td><td>1.5%起＋轉帳費</td><td><b>須當日在店內App登記</b></td><td class="err">不提供現金</td></tr>
+    <tr><td><b>Ocean</b></td><td>約1.55%起＋轉帳0.5%(最低¥180)</td><td>網頁／LINE／微信</td><td class="err">不提供現金</td></tr>
+   </tbody>
+  </table>
+  <div class="xs" style="margin-top:8px">※ 資料整理：2026/12/24。不同分店、專櫃及退款方式仍可能有差異，請以現場退稅單公告為準；購買後 90 日內須出境並完成海關確認。</div>
+ </div>
+</div>
+
 <input type="file" id="grpThumbPick" accept="image/*" style="display:none" onchange="onGrpThumbPick(this)">
 
 <script>
@@ -751,22 +802,22 @@ const THEMES = {
  }
 };
 
-// 7 Tax refund companies updated from linshibi.com/?p=53059 (2026-11/12)
+// 7 Tax refund companies updated with 2026/12/24 data
 const CO = [
- { name:'J-TaxRefund', defFee:0.33, deadline:'90天內查核 / 180天內退卡',
-   note:'免裝 App（j-taxrefund.com）；Donki/BicCamera/多慶屋/大國/鶴羽 0%，松本清 0.33%，UNIQLO/GU 1%，MUJI 1.3%，松屋銀座含稅 2.15%。驗證姓名須「先姓後名」；機場領現免帳號但加收約 1.1%。' },
- { name:'Global Blue', defFee:2.3, deadline:'離境3週內綁卡 / 3個月內請領',
-   note:'大丸/三越伊勢丹/友都八喜約 2.3%，高島屋 1.6%～2.3%，SUGI 藥局 12/1 起 0%，愛電王定額 ¥210。建議退 JCB 或日圓雙幣卡避匯差；11 間友都八喜大店支援市區領現。' },
- { name:'JPrefund', defFee:1.5, deadline:'購物後200天內請領',
-   note:'網頁操作（jprefund.jp）；3COINS/HANDS 0.5%，二木菓子/銀座OK 0.4%，阿卡將含稅 1.1%，指南針定額 ¥320。機場領現須先註冊掃 QR 指定；通常含 0.4%～0.5% 匯款費。' },
- { name:'PIE VAT', defFee:1.5, deadline:'購物後18個月內請領',
-   note:'需下載 PIE VAT App 掃單；三井 Outlet/LaLaport 1.5%，澀谷 109 1.55%，Montbell 2%～3%。不支援機場領現！另收提領費約 0.35%，實測約 5 天入帳。' },
+ { name:'J-TaxRefund', defFee:0.33, deadline:'90天內查核 / 180日內退卡',
+   note:'掃碼網頁登記（j-taxrefund.com）；依店家 0%～4%（唐吉訶德/鶴羽/大國/Sundrug/BicCamera/LABI/多慶屋 0%、松本清 0.33%、UNIQLO/GU/東武 1%、松屋銀座 2.37%、LUMINE 2.42%、駿河屋 4%）。可在指定機場領現金；驗證姓名須「先姓後名」。' },
+ { name:'Global Blue', defFee:2.3, deadline:'App或店員代辦 / 離境3週內綁卡',
+   note:'多為 2.3%（Yodobashi/高島屋/三越伊勢丹/大丸/LV路面店約 2.3%、JINS 1.6%、Onitsuka 2%、ISSEY MIYAKE 3%、SUGI 0%、EDION 定額 ¥210）。部分機場及友都八喜大門市可領現金；建議綁 JCB 或日圓雙幣卡少匯差。' },
+ { name:'JPrefund', defFee:1.5, deadline:'掃碼網頁 / 200日內請領',
+   note:'掃碼網頁登記（jprefund.jp）；0.5%～3.5%（Hands 0.5%、Welcia 1.18%、阿卡將 1.21%、Kokumin 1.25%、Ainz & Tulpe 1.9%、FANCL 3.5%、3COINS 定額 ¥320）。可在指定機場領現金（須先註冊掃碼指定）。' },
+ { name:'PIE VAT', defFee:1.5, deadline:'須當日在店內App登記 / 18個月內',
+   note:'⚠️ 須當日在店內完成 PIE VAT App 登記！1.5%起＋約 0.3% 轉帳費（三井 LaLaport/DiverCity/三井 Outlet 1.5%、SHIBUYA109 1.55%、The Gundam Base 1.5%、Montbell 1.6～3%）。不提供現金退款！' },
  { name:'Global Tax Free-Planet', defFee:1.5, deadline:'海關綠燈後6個月內',
-   note:'網頁操作；AEON Mall/酒酒井 Outlet 約 1.5%，沖繩常見（2.5%）。機場領現僅限成田 T1/T2（大廳）、羽田、那霸，且須先註冊選擇領現。' },
- { name:'OCEAN', defFee:2.1, deadline:'核准後180天內按提領',
-   note:'網頁操作（app.ocean.inc）；Animate 約 2.1%，Daiga Drug 1.35%。留意第三方退卡提領費（最低 ¥180 或未稅 0.5%）。' },
- { name:'其他 / 店內 / Smaregi', defFee:0, deadline:'依店家公告',
-   note:'Smaregi 系統刷原卡多自動退回；其他店家依現場退稅單公告為準。' }
+   note:'網頁操作；AEON MALL 約 1.5%，沖繩 PARCO CITY／Ashibinaa 約 2.5%。機場領現僅限成田 T1/T2（大廳）、羽田、那霸，且須先註冊選擇領現。' },
+ { name:'OCEAN', defFee:2.1, deadline:'網頁/LINE/微信 / 核准後180日內',
+   note:'透過網頁、LINE 或微信辦理；約 1.55%起＋轉帳費 0.5%（最低 ¥180），如 Animate 2.1%＋轉帳費。不提供現金退款！' },
+ { name:'其他 / 店內 / Smaregi', defFee:0, deadline:'依現場退稅單公告',
+   note:'退稅平台由店家決定（如 Premium Outlets、CHANEL/HERMÈS/PRADA/CELINE 等請依現場退稅單輸入費率）。' }
 ];
 
 const PAYOUTS = {
@@ -779,33 +830,82 @@ const PAYOUTS = {
 
 const STATUS_LABELS = ['⏳ 未處理', '🛂 海關已查核', '✅ 已入帳'];
 
+const PRESET_CATS = [
+ { id:'all',  name:'全部' },
+ { id:'drug', name:'① 藥妝・唐吉' },
+ { id:'elec', name:'② 家電' },
+ { id:'fash', name:'③ 服飾運動' },
+ { id:'dept', name:'④ 百貨' },
+ { id:'mall', name:'⑤ 商場Outlet' },
+ { id:'lux',  name:'⑥ 精品' },
+ { id:'misc', name:'⑦ 雜貨動漫' }
+];
+
+// Full 2026/12/24 store fee directory (all percentages on tax-exclusive price unless fixed)
 const PRESETS = [
- { label:'唐吉訶德 0%', store:'唐吉訶德 (Donki)', co:0, mode:'excl', fee:0, cat:'con' },
- { label:'BicCamera 0%', store:'BicCamera', co:0, mode:'excl', fee:0, cat:'gen' },
- { label:'多慶屋 0%', store:'多慶屋 上野御徒町', co:0, mode:'excl', fee:0, cat:'con' },
- { label:'松本清 0.33%', store:'松本清', co:0, mode:'excl', fee:0.33, cat:'con' },
- { label:'大國/鶴羽藥妝 0%', store:'大國藥妝', co:0, mode:'excl', fee:0, cat:'con' },
- { label:'SUGI藥局 0%', store:'SUGI 藥局', co:1, mode:'excl', fee:0, cat:'con' },
- { label:'UNIQLO/GU 1%', store:'UNIQLO / GU', co:0, mode:'excl', fee:1, cat:'gen' },
- { label:'無印良品 1.3%', store:'無印良品 MUJI', co:0, mode:'excl', fee:1.3, cat:'gen' },
- { label:'ABC-MART 1.5%', store:'ABC-MART', co:0, mode:'excl', fee:1.5, cat:'gen' },
- { label:'寶可夢中心 1.5%', store:'Pokémon Center', co:0, mode:'excl', fee:1.5, cat:'gen' },
- { label:'東武百貨 1%', store:'東武百貨', co:0, mode:'excl', fee:1, cat:'gen' },
- { label:'松屋銀座 含稅2.15%', store:'松屋銀座百貨', co:0, mode:'incl', fee:2.15, cat:'gen' },
- { label:'Lumine 2.42%', store:'Lumine', co:0, mode:'excl', fee:2.42, cat:'gen' },
- { label:'三越伊勢丹 2.3%', store:'三越伊勢丹', co:1, mode:'excl', fee:2.3, cat:'gen' },
- { label:'大丸/松坂屋 2.3%', store:'大丸東京店', co:1, mode:'excl', fee:2.3, cat:'gen' },
- { label:'高島屋 2.3%', store:'高島屋', co:1, mode:'excl', fee:2.3, cat:'gen' },
- { label:'友都八喜 2.3%', store:'友都八喜 Yodobashi', co:1, mode:'excl', fee:2.3, cat:'gen' },
- { label:'愛電王 定額¥210', store:'愛電王 EDION', co:1, mode:'fixed', fee:210, cat:'gen' },
- { label:'3COINS 0.5%', store:'3COINS', co:2, mode:'excl', fee:0.5, cat:'gen' },
- { label:'HANDS 0.5%', store:'HANDS', co:2, mode:'excl', fee:0.5, cat:'gen' },
- { label:'阿卡將 含稅1.1%', store:'阿卡將本舖', co:2, mode:'incl', fee:1.1, cat:'gen' },
- { label:'二木菓子 0.4%', store:'二木菓子店', co:2, mode:'excl', fee:0.4, cat:'con' },
- { label:'三井Outlet 1.5%', store:'三井 Outlet Park', co:3, mode:'excl', fee:1.5, cat:'gen' },
- { label:'澀谷109 1.55%', store:'澀谷 109', co:3, mode:'excl', fee:1.55, cat:'gen' },
- { label:'Animate 2.1%', store:'Animate 安利美特', co:5, mode:'excl', fee:2.1, cat:'gen' },
- { label:'AEON 1.5%', store:'AEON Mall', co:4, mode:'excl', fee:1.5, cat:'con' }
+ // ① 藥妝店、唐吉訶德
+ { id:'donki',    grp:'drug', label:'唐吉訶德 0%', store:'唐吉訶德 (Donki)', co:0, mode:'excl', fee:0, feeText:'0%', cat:'con', tip:'0%手續費（未稅¥10,000實退¥1,000）；機場領現另計' },
+ { id:'tsuruha',  grp:'drug', label:'鶴羽/大國/Sundrug 0%', store:'大國藥妝 / 鶴羽 / Sundrug', co:0, mode:'excl', fee:0, feeText:'0%', cat:'con', tip:'0%手續費（退卡適用）' },
+ { id:'sapporo',  grp:'drug', label:'札幌藥妝 ≈0%', store:'札幌藥妝', co:0, mode:'excl', fee:0, feeText:'約 0%', cat:'con', tip:'約 0%（以現場折扣抵消手續費）' },
+ { id:'takeya',   grp:'drug', label:'多慶屋 0%', store:'多慶屋 上野御徒町', co:0, mode:'excl', fee:0, feeText:'0%', cat:'con', tip:'0%全額退稅（含第三方退卡費吸收）' },
+ { id:'sugi',     grp:'drug', label:'SUGI藥局 0%', store:'SUGI 藥局', co:1, mode:'excl', fee:0, feeText:'0%', cat:'con', tip:'2026/12起免收手續費' },
+ { id:'matsukiyo',grp:'drug', label:'松本清/Cocokara 0.33%', store:'松本清 / Cocokara', co:0, mode:'excl', fee:0.33, feeText:'0.33%', cat:'con', tip:'未稅 0.33%（J-TaxRefund）' },
+ { id:'drug11',   grp:'drug', label:'Drug Eleven 1%', store:'Drug Eleven', co:0, mode:'excl', fee:1, feeText:'1%', cat:'con', tip:'未稅 1%' },
+ { id:'welcia',   grp:'drug', label:'Welcia 1.18%', store:'Welcia 藥妝', co:2, mode:'excl', fee:1.18, feeText:'1.18%', cat:'con', tip:'未稅 1.18%（JPrefund）' },
+ { id:'kokumin',  grp:'drug', label:'Kokumin 1.25%', store:'Kokumin 國民藥妝', co:2, mode:'excl', fee:1.25, feeText:'1.25%', cat:'con', tip:'未稅 1.25%（JPrefund）' },
+ { id:'ainz',     grp:'drug', label:'Ainz & Tulpe 1.9%', store:'Ainz & Tulpe', co:2, mode:'excl', fee:1.9, feeText:'1.9%', cat:'con', tip:'未稅 1.9%（JPrefund）' },
+
+ // ② 家電、電器
+ { id:'bic',      grp:'elec', label:'Bic Camera 0%', store:'Bic Camera', co:0, mode:'excl', fee:0, feeText:'0%', cat:'gen', tip:'0%手續費（退卡適用；機場領現另計）' },
+ { id:'labi',     grp:'elec', label:'山田電機LABI 0%', store:'山田電機 LABI', co:0, mode:'excl', fee:0, feeText:'0%', cat:'gen', tip:'0%手續費' },
+ { id:'joshin',   grp:'elec', label:'Joshin 1%', store:'Joshin 上新電機', co:0, mode:'excl', fee:1, feeText:'1%', cat:'gen', tip:'未稅 1%' },
+ { id:'edion',    grp:'elec', label:'EDION 每筆¥210', store:'EDION 愛電王', co:1, mode:'fixed', fee:210, feeText:'每筆 ¥210', cat:'gen', tip:'每筆定額 ¥210（消費¥10,000約2.1%，買越多越划算）' },
+ { id:'yodobashi',grp:'elec', label:'Yodobashi 2.3%', store:'Yodobashi 友都八喜', co:1, mode:'excl', fee:2.3, feeText:'2.3%', cat:'gen', tip:'未稅 2.3%（Global Blue；11間大門市可市區領現）' },
+
+ // ③ 衣服、鞋包、運動用品
+ { id:'uniqlo',   grp:'fash', label:'UNIQLO/GU ≈1%', store:'UNIQLO / GU', co:0, mode:'excl', fee:1, feeText:'約 1%', cat:'gen', tip:'約 1%（未稅基準）' },
+ { id:'muji',     grp:'fash', label:'無印良品 1.3%', store:'無印良品 MUJI', co:0, mode:'excl', fee:1.3, feeText:'1.3%', cat:'gen', tip:'未稅 1.3%' },
+ { id:'abcmart',  grp:'fash', label:'ABC-Mart/2nd St/二木 1.5%', store:'ABC-Mart', co:0, mode:'excl', fee:1.5, feeText:'1.5%', cat:'gen', tip:'ABC-Mart、2nd Street、二木高爾夫皆約 1.5%' },
+ { id:'jins',     grp:'fash', label:'JINS 1.6%', store:'JINS 眼鏡', co:1, mode:'excl', fee:1.6, feeText:'1.6%', cat:'gen', tip:'未稅 1.6%（Global Blue）' },
+ { id:'shimamura',grp:'fash', label:'Shimamura 1–2.5%', store:'Shimamura 思夢樂', co:2, mode:'excl', fee:1.5, feeText:'1–2.5%', cat:'gen', tip:'依分店約 1%～2.5%（預設 1.5%，可依單據調整）' },
+ { id:'onitsuka', grp:'fash', label:'Onitsuka/Xebio 2%', store:'Onitsuka Tiger / Xebio', co:1, mode:'excl', fee:2, feeText:'2%', cat:'gen', tip:'未稅 2%（Global Blue）' },
+ { id:'longchamp',grp:'fash', label:'Longchamp/Tommy 2.3%', store:'Longchamp / Tommy Hilfiger', co:1, mode:'excl', fee:2.3, feeText:'2.3%', cat:'gen', tip:'未稅 2.3%（Global Blue）' },
+ { id:'murasaki', grp:'fash', label:'MURASAKI 2–3%', store:'MURASAKI SPORTS', co:2, mode:'excl', fee:2.5, feeText:'2–3%', cat:'gen', tip:'依分店約 2%～3%（預設 2.5%）' },
+ { id:'montbell', grp:'fash', label:'Montbell 1.6–3%+轉帳費', store:'Montbell', co:3, mode:'excl', fee:2.5, feeText:'1.6–3%＋轉帳費', cat:'gen', tip:'1.6%～3%＋轉帳費（PIE VAT 須當日店內App登記、不提供現金）' },
+ { id:'issey',    grp:'fash', label:'ISSEY MIYAKE 3%', store:'ISSEY MIYAKE', co:1, mode:'excl', fee:3, feeText:'3%', cat:'gen', tip:'路面店約 3%（百貨專櫃依百貨費率）' },
+
+ // ④ 百貨公司
+ { id:'tobu',     grp:'dept', label:'東武百貨 1%', store:'東武百貨', co:0, mode:'excl', fee:1, feeText:'1%', cat:'gen', tip:'百貨最低約 1%（J-TaxRefund）' },
+ { id:'keikyu',   grp:'dept', label:'京急百貨 1.65%', store:'京急百貨', co:0, mode:'excl', fee:1.65, feeText:'1.65%', cat:'gen', tip:'未稅 1.65%' },
+ { id:'isetan',   grp:'dept', label:'高島屋/伊勢丹/阪急/丸井 2.3%', store:'三越伊勢丹 / 高島屋', co:1, mode:'excl', fee:2.3, feeText:'約 2.3%（依門市）', cat:'gen', tip:'高島屋、阪急、近鐵、三越伊勢丹、丸井約 2.3%（高額另有階梯優惠）' },
+ { id:'daimaru',  grp:'dept', label:'大丸/松坂屋 ≤2.3%', store:'大丸 / 松坂屋', co:1, mode:'excl', fee:2.3, feeText:'2.3% 以下', cat:'gen', tip:'未稅 2.3% 以下（Global Blue）' },
+ { id:'matsuya',  grp:'dept', label:'松屋銀座 2.37%', store:'松屋銀座百貨', co:0, mode:'excl', fee:2.37, feeText:'2.37%', cat:'gen', tip:'未稅 2.37%（換算等同含稅價 2.15%）' },
+ { id:'lumine',   grp:'dept', label:'LUMINE/NEWoMan 2.42%', store:'LUMINE / NEWoMan', co:0, mode:'excl', fee:2.42, feeText:'2.42%', cat:'gen', tip:'未稅 2.42%（J-TaxRefund）' },
+
+ // ⑤ 購物中心、Outlet
+ { id:'aeon',     grp:'mall', label:'AEON/GRAND FRONT 1.5%', store:'AEON MALL / GRAND FRONT OSAKA', co:4, mode:'excl', fee:1.5, feeText:'1.5%', cat:'con', tip:'未稅 1.5%（AEON多用GTF-Planet、GRAND FRONT用JPrefund）' },
+ { id:'mitsui',   grp:'mall', label:'三井Outlet/LaLaport 1.5%+費', store:'三井 Outlet / LaLaport / DiverCity', co:3, mode:'excl', fee:1.5, feeText:'1.5%＋約0.3%轉帳費', cat:'gen', tip:'⚠️ PIE VAT 須當日在店內 App 登記！1.5%＋約 0.3% 轉帳費，不提供現金' },
+ { id:'shibuya109',grp:'mall',label:'SHIBUYA109 1.55%+轉帳費', store:'SHIBUYA109', co:3, mode:'excl', fee:1.55, feeText:'1.55%＋轉帳費', cat:'gen', tip:'⚠️ PIE VAT 須當日在店內 App 登記！1.55%＋轉帳費，不提供現金' },
+ { id:'kyoto_taka',grp:'mall',label:'京都高島屋S.C. 2.3%', store:'京都高島屋 S.C.', co:1, mode:'excl', fee:2.3, feeText:'2.3%', cat:'gen', tip:'未稅 2.3%' },
+ { id:'parco_oki',grp:'mall', label:'沖繩PARCO/Ashibinaa 2.5%', store:'沖繩 PARCO CITY / Ashibinaa', co:4, mode:'excl', fee:2.5, feeText:'2.5%', cat:'gen', tip:'未稅 2.5%（GTF-Planet）' },
+ { id:'premium',  grp:'mall', label:'Premium Outlets 依各店', store:'Premium Outlets', co:6, mode:'excl', fee:0, feeText:'依各店家規定', cat:'gen', tip:'各品牌專櫃自行辦理，請依現場退稅單修改平台與費率' },
+
+ // ⑥ 精品
+ { id:'lv',       grp:'lux',  label:'Louis Vuitton路面店 ≈2.3%', store:'Louis Vuitton 獨立門市', co:1, mode:'excl', fee:2.3, feeText:'約 2.3%', cat:'gen', tip:'獨立門市約 2.3%（百貨專櫃高額消費可詢問是否有優惠）' },
+ { id:'lux_gb',   grp:'lux',  label:'Cartier/Dior/GUCCI等 依單', store:'精品專櫃 (Global Blue)', co:1, mode:'excl', fee:2.3, feeText:'依退稅單（Global Blue）', cat:'gen', tip:'Cartier、Dior、GUCCI、LOEWE、FENDI、Tiffany 等依退稅單（百貨高額多有優惠）' },
+ { id:'lux_other',grp:'lux',  label:'CHANEL/HERMÈS/PRADA等', store:'精品專櫃', co:6, mode:'excl', fee:0, feeText:'尚無統一公開費率', cat:'gen', tip:'CHANEL、HERMÈS、PRADA、CELINE 尚無統一公開費率，請現場確認後填入' },
+
+ // ⑦ 雜貨、母嬰、動漫、伴手禮
+ { id:'hands',    grp:'misc', label:'Hands 0.5%', store:'Hands 台隆手創館', co:2, mode:'excl', fee:0.5, feeText:'0.5%', cat:'gen', tip:'未稅 0.5%（JPrefund）' },
+ { id:'akachan',  grp:'misc', label:'阿卡將本舖 1.21%', store:'阿卡將本舖', co:2, mode:'excl', fee:1.21, feeText:'1.21%', cat:'gen', tip:'未稅 1.21%（換算等同含稅價 1.1%，JPrefund）' },
+ { id:'mandarake',grp:'misc', label:'Mandarake 1–1.5%', store:'Mandarake 曼陀羅華', co:0, mode:'excl', fee:1.5, feeText:'1–1.5%', cat:'gen', tip:'約 1%～1.5%' },
+ { id:'pokemon',  grp:'misc', label:'寶可夢中心/AmiAmi 1.5%', store:'Pokémon Center / AmiAmi', co:0, mode:'excl', fee:1.5, feeText:'1.5%', cat:'gen', tip:'未稅 1.5%' },
+ { id:'gundam',   grp:'misc', label:'The Gundam Base 1.5%+費', store:'The Gundam Base', co:3, mode:'excl', fee:1.5, feeText:'1.5%＋轉帳費', cat:'gen', tip:'1.5%＋轉帳費（PIE VAT 須當日店內App登記、不提供現金）' },
+ { id:'okashi',   grp:'misc', label:'御菓子御殿 1.8%', store:'御菓子御殿', co:1, mode:'excl', fee:1.8, feeText:'1.8%', cat:'con', tip:'未稅 1.8%（Global Blue）' },
+ { id:'3coins',   grp:'misc', label:'3COINS 每筆¥320', store:'3COINS', co:2, mode:'fixed', fee:320, feeText:'每筆 ¥320', cat:'gen', tip:'每筆定額 ¥320（未稅¥5,000相當於6.4%，建議湊高金額再退）' },
+ { id:'fancl',    grp:'misc', label:'FANCL 3.5%', store:'FANCL', co:2, mode:'excl', fee:3.5, feeText:'3.5%', cat:'con', tip:'未稅 3.5%（JPrefund）' },
+ { id:'animate',  grp:'misc', label:'Animate 2.1%+轉帳費', store:'Animate 安利美特', co:5, mode:'excl', fee:2.1, feeText:'2.1%＋轉帳費', cat:'gen', tip:'Ocean 平台：2.1%＋轉帳費 0.5%（最低 ¥180）；不提供現金退款' },
+ { id:'surugaya', grp:'misc', label:'駿河屋 4%', store:'駿河屋', co:0, mode:'excl', fee:4, feeText:'4%', cat:'gen', tip:'未稅 4%（部分分店若支援 JPrefund 費率較低，請以現場為準）' }
 ];
 
 const CURRENCIES = {
@@ -984,25 +1084,79 @@ const coOpts = CO.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).
 $('co').innerHTML = coOpts;
 $('ed-co').innerHTML = coOpts;
 $('addPayout').innerHTML = Object.entries(PAYOUTS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
-$('presetChips').innerHTML = PRESETS.map((p, i) => `<button type="button" class="chip" data-p="${i}" onclick="applyPreset(${i})">${esc(p.label)}</button>`).join('');
 const curOpts = Object.entries(CURRENCIES).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
 $('cur').innerHTML = curOpts;
 $('budgetCur').innerHTML = `<option value="JPY">日圓 (¥)</option>` + curOpts;
 
 let activePreset = -1;
+let activePresetCat = 'all';
+
+function renderPresetCats() {
+ const el = $('presetCats');
+ if (!el) return;
+ el.innerHTML = PRESET_CATS.map(c => `<button type="button" class="cat-pill ${activePresetCat === c.id ? 'on' : ''}" onclick="setPresetCat('${c.id}')">${esc(c.name)}</button>`).join('');
+}
+function renderPresetChips() {
+ const el = $('presetChips');
+ if (!el) return;
+ const list = PRESETS.map((p, i) => ({ p, i })).filter(x => activePresetCat === 'all' || x.p.grp === activePresetCat);
+ el.innerHTML = list.map(({ p, i }) => `<button type="button" class="chip ${activePreset === i ? 'on' : ''}" data-p="${i}" onclick="applyPreset(${i})">${esc(p.label)}</button>`).join('');
+}
+function setPresetCat(catId) {
+ activePresetCat = catId;
+ renderPresetCats();
+ renderPresetChips();
+}
+renderPresetCats();
+renderPresetChips();
+
 function applyPreset(idx) {
- const p = PRESETS[idx];
+ const p = typeof idx === 'string' ? PRESETS.find(x => x.id === idx) : PRESETS[idx];
+ const realIdx = PRESETS.indexOf(p);
  if (!p) return;
- activePreset = idx;
- document.querySelectorAll('#presetChips .chip').forEach(el => el.classList.toggle('on', +el.dataset.p === idx));
+ activePreset = realIdx;
+ document.querySelectorAll('#presetChips .chip').forEach(el => el.classList.toggle('on', +el.dataset.p === realIdx));
  $('store').value = p.store;
  $('co').value = String(p.co);
  $('addFeeMode').value = p.mode;
  $('addFeeVal').value = String(p.fee);
  $('cat').value = p.cat;
- $('conote').textContent = CO[p.co].note;
+ $('conote').textContent = (p.tip ? `📌 ${p.tip}｜` : '') + CO[p.co].note;
  updatePreview();
- toast(`已套用：${p.store}（${CO[p.co].name}）`);
+ toast(`已套用：${p.store}（${p.feeText || (p.fee + '%')}）`);
+}
+
+function openGuideModal() {
+ $('guideQ').value = '';
+ renderGuideModal();
+ $('guideModal').classList.add('on');
+}
+function renderGuideModal() {
+ const q = ($('guideQ')?.value || '').trim().toLowerCase();
+ const cats = PRESET_CATS.filter(c => c.id !== 'all');
+ let html = '';
+ cats.forEach(c => {
+  const rows = PRESETS.map((p, i) => ({ p, i })).filter(({ p }) => p.grp === c.id && (!q || p.store.toLowerCase().includes(q) || p.label.toLowerCase().includes(q) || (p.tip || '').toLowerCase().includes(q)));
+  if (!rows.length) return;
+  html += `<div class="guide-sec">${esc(c.name)}</div>`;
+  html += rows.map(({ p, i }) => `
+   <div class="guide-row">
+    <div style="flex:1;min-width:0">
+     <div style="font-weight:700;color:var(--txt)">${esc(p.store)}</div>
+     <div class="xs">${esc(CO[p.co].name)}${p.tip ? ' · ' + esc(p.tip) : ''}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+     <b style="color:${p.fee === 0 && p.mode === 'excl' ? 'var(--ok)' : 'var(--accent)'};white-space:nowrap">${esc(p.feeText)}</b>
+     <button type="button" class="sm-btn sec" onclick="applyPresetFromGuide(${i})">套用</button>
+    </div>
+   </div>`).join('');
+ });
+ $('guideBody').innerHTML = html || '<div class="sm" style="padding:10px 0">找不到符合的店家，可以直接在表單手動輸入店名與手續費。</div>';
+}
+function applyPresetFromGuide(idx) {
+ closeModal('guideModal');
+ switchTab('add');
+ applyPreset(idx);
 }
 
 function onCoChange() {
@@ -1179,17 +1333,63 @@ function parseReceipt(raw) {
 
  const storeHint = (out.store || '') + ' ' + head.join(' ');
  const presetPatterns = [
-  [/ドン・?キホーテ|DON\s*QUIJOTE/i, 0], [/ビックカメラ|BIC\s*CAMERA/i, 1], [/多慶屋/i, 2],
-  [/マツモトキヨシ|matsumoto\s*kiyoshi|ココカラ/i, 3], [/ダイコク|ツルハ|サツドラ/i, 4],
-  [/スギ薬局|SUGI/i, 5], [/UNIQLO|ユニクロ|\bGU\b|ジーユー/i, 6], [/無印良品|MUJI/i, 7],
-  [/ABC-?MART/i, 8], [/ポケモン|POKEMON/i, 9], [/東武百貨/i, 10], [/松屋銀座/i, 11],
-  [/ルミネ|LUMINE/i, 12], [/伊勢丹|三越|ISETAN/i, 13], [/大丸|松坂屋|DAIMARU/i, 14],
-  [/高島屋|TAKASHIMAYA/i, 15], [/ヨドバシ|YODOBASHI/i, 16], [/エディオン|EDION/i, 17],
-  [/3COINS/i, 18], [/ハンズ|HANDS/i, 19], [/アカチャン|阿卡將/i, 20], [/二木菓子/i, 21],
-  [/三井|OUTLET|LaLaport/i, 22], [/109/i, 23], [/アニメイト|ANIMATE/i, 24], [/イオン|AEON/i, 25]
+  [/ドン・?キホーテ|DON\s*QUIJOTE/i, 'donki'],
+  [/ツルハ|ダイコク|サンドラッグ|SUNDRUG/i, 'tsuruha'],
+  [/サツドラ|札幌薬妝/i, 'sapporo'],
+  [/多慶屋/i, 'takeya'],
+  [/スギ薬局|SUGI/i, 'sugi'],
+  [/マツモトキヨシ|matsumoto\s*kiyoshi|ココカラ/i, 'matsukiyo'],
+  [/ドラッグイレブン|DRUG\s*ELEVEN/i, 'drug11'],
+  [/ウエルシア|WELCIA/i, 'welcia'],
+  [/コクミン|KOKUMIN/i, 'kokumin'],
+  [/アインズ|AINZ/i, 'ainz'],
+  [/ビックカメラ|BIC\s*CAMERA/i, 'bic'],
+  [/ヤマダ|LABI|山田電機/i, 'labi'],
+  [/ジョーシン|JOSHIN|上新/i, 'joshin'],
+  [/エディオン|EDION/i, 'edion'],
+  [/ヨドバシ|YODOBASHI/i, 'yodobashi'],
+  [/UNIQLO|ユニクロ|\bGU\b|ジーユー/i, 'uniqlo'],
+  [/無印良品|MUJI/i, 'muji'],
+  [/ABC-?MART|2nd\s*STREET|セカンドストリート|二木ゴルフ/i, 'abcmart'],
+  [/\bJINS\b|ジンズ/i, 'jins'],
+  [/しまむら|SHIMAMURA/i, 'shimamura'],
+  [/ONITSUKA|オニツカ|XEBIO|ゼビオ/i, 'onitsuka'],
+  [/LONGCHAMP|TOMMY\s*HILFIGER/i, 'longchamp'],
+  [/MURASAKI|ムラサキ/i, 'murasaki'],
+  [/MONT-?BELL|モンベル/i, 'montbell'],
+  [/ISSEY\s*MIYAKE|イッセイミヤケ/i, 'issey'],
+  [/東武百貨|TOBU/i, 'tobu'],
+  [/京急百貨|KEIKYU/i, 'keikyu'],
+  [/京都高島屋/i, 'kyoto_taka'],
+  [/高島屋|TAKASHIMAYA|伊勢丹|三越|ISETAN|阪急|近鉄|マルイ|丸井/i, 'isetan'],
+  [/大丸|松坂屋|DAIMARU/i, 'daimaru'],
+  [/松屋銀座|MATSUYA/i, 'matsuya'],
+  [/ルミネ|LUMINE|NEWoMan|ニュウマン/i, 'lumine'],
+  [/イオン|AEON|GRAND\s*FRONT/i, 'aeon'],
+  [/三井|OUTLET|LaLaport|ららぽーと|DiverCity|ダイバーシティ/i, 'mitsui'],
+  [/SHIBUYA\s*109|渋谷109/i, 'shibuya109'],
+  [/PARCO\s*CITY|ASHIBINAA|あしびなー/i, 'parco_oki'],
+  [/PREMIUM\s*OUTLET/i, 'premium'],
+  [/LOUIS\s*VUITTON/i, 'lv'],
+  [/CARTIER|DIOR|GUCCI|LOEWE|FENDI|TIFFANY/i, 'lux_gb'],
+  [/CHANEL|HERMES|HERMÈS|PRADA|CELINE/i, 'lux_other'],
+  [/ハンズ|HANDS/i, 'hands'],
+  [/アカチャン|阿卡將/i, 'akachan'],
+  [/まんだらけ|MANDARAKE/i, 'mandarake'],
+  [/ポケモン|POKEMON|あみあみ|AMIAMI/i, 'pokemon'],
+  [/GUNDAM\s*BASE|ガンダムベース/i, 'gundam'],
+  [/御菓子御殿/i, 'okashi'],
+  [/3COINS/i, '3coins'],
+  [/FANCL|ファンケル/i, 'fancl'],
+  [/アニメイト|ANIMATE/i, 'animate'],
+  [/駿河屋|SURUGAYA/i, 'surugaya']
  ];
- for (const [re, pIdx] of presetPatterns) {
-  if (re.test(storeHint)) { out.presetIdx = pIdx; break; }
+ for (const [re, pid] of presetPatterns) {
+  if (re.test(storeHint)) {
+   const idx = PRESETS.findIndex(x => x.id === pid);
+   if (idx >= 0) { out.presetIdx = idx; out.presetId = pid; }
+   break;
+  }
  }
 
  const stopItem = /小計|合計|対象|消費税|外税|内税|課税|非課税|預|釣|ポイント|キャンペーン|領収|TEL|税込|適格|登録|レジ|担当|クレジット|現金|点数|番号|割引|値引/;
@@ -1571,22 +1771,26 @@ function removeGrpThumb(idx) {
 function payoutWarningHtml(g) {
  const msgs = [];
  if (g.payout === 'cash_airport') {
-  if (g.co === 3) msgs.push(`<div class="notice err">🚫 <b>PIE VAT 不支援機場領現金</b>！請改選退回信用卡或電子帳戶（需在 PIE VAT App 內操作）。</div>`);
+  if (g.co === 3) msgs.push(`<div class="notice err">🚫 <b>PIE VAT 不提供現金退款</b>！請改退回信用卡／電子帳戶，並留意<b>須當日在店內完成 App 登記</b>。</div>`);
+  else if (g.co === 5) msgs.push(`<div class="notice err">🚫 <b>Ocean 不提供現金退款</b>！請透過網頁、LINE 或微信辦理線上退卡（另收轉帳費 0.5%，最低 ¥180）。</div>`);
   else {
    const diff = Math.round(g.refundNoCash - g.refund);
    msgs.push(`<div class="notice warn">💵 <b>機場領現金提醒</b>：預估加收約 1.1%（約 ${yen(g.cashExtra)}，0% 店家不吸收）；改退日圓卡約可多拿 <b>${yen(diff)}</b>。僅成田 T1/T2 領現機在管制區外，羽田／成田 T3 須出關後領取。</div>`);
-   if (g.co === 2) msgs.push(`<div class="notice warn">⚠️ <b>JPrefund 領現注意</b>：出發前務必先註冊帳號並掃收據 QR 指定「機場領現」。</div>`);
+   if (g.co === 2) msgs.push(`<div class="notice warn">⚠️ <b>JPrefund 領現注意</b>：出發前務必先掃碼網頁註冊並指定「機場領現」。</div>`);
    if (g.co === 4) msgs.push(`<div class="notice warn">⚠️ <b>GTF-Planet 領現限制</b>：僅限成田 T1/T2 大廳、羽田、那霸，且須先註冊選擇領現。</div>`);
   }
  } else if (g.payout === 'cash_city') {
   if (g.co === 1) msgs.push(`<div class="notice info">🏙️ Global Blue 支援東京新宿西口、秋葉原、上野、池袋等 11 間友都八喜大門市市區領現。</div>`);
+  else if (g.co === 3 || g.co === 5) msgs.push(`<div class="notice err">🚫 <b>${esc(CO[g.co].name)} 不提供現金退款</b>，請改選線上退卡或電子帳戶。</div>`);
   else msgs.push(`<div class="notice warn">⚠️ 此平台通常不提供市區領現，建議改選退卡或機場領現。</div>`);
  } else if (g.payout === 'card' && g.co === 1) {
   msgs.push(`<div class="notice info">💡 Global Blue 退一般外幣卡匯差較大，建議改綁 <b>JCB 或日圓雙幣扣帳卡</b>（須於離境 3 週內綁卡）。</div>`);
  } else if (g.co === 0) {
-  msgs.push(`<div class="notice info">💡 J-TaxRefund 登記驗證姓名請輸入「<b>先姓後名</b>」；90 天內機場查核、180 天內登記退卡。</div>`);
+  msgs.push(`<div class="notice info">💡 J-TaxRefund 掃碼網頁登記（180日內），驗證姓名請輸入「<b>先姓後名</b>」；建議購物當天完成登記！</div>`);
  } else if (g.co === 3) {
-  msgs.push(`<div class="notice info">📱 請記得在 <b>PIE VAT App</b> 內逐張掃描收據（另收約 0.35% 提領費，實測約 5 天入帳）。</div>`);
+  msgs.push(`<div class="notice warn">📱 <b>PIE VAT 重要提醒</b>：留意<b>須當日在店內完成 App 登記</b>！不提供現金，另加約 0.3% 轉帳費。</div>`);
+ } else if (g.co === 5) {
+  msgs.push(`<div class="notice info">💬 Ocean 透過網頁、LINE 或微信辦理（不提供現金，另收轉帳費 0.5%，最低 ¥180）。</div>`);
  }
  return msgs.join('');
 }
