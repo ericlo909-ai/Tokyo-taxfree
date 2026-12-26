@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tokyo-taxfree-v6';
+const CACHE_NAME = 'tokyo-taxfree-v7';
 const ASSETS = [
   './',
   './index.html',

@@ -19,16 +19,20 @@
 /* ===== Design Tokens & 3 Switchable IP Themes ===== */
 :root{
  --font-display:"Zen Maru Gothic","Hiragino Maru Gothic ProN","PingFang TC",-apple-system,sans-serif;
- --font-body:"Noto Sans TC","PingFang TC",-apple-system,sans-serif;
+ --font-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC",sans-serif;
+ --fs-body:15px;--fs-sm:14px;--fs-xs:13px;--fs-title:17.5px;--fs-big:34px;
  --red:#e60012;--accent:#e60012;--accent-soft:#ffe6e9;--accent-ring:#ffb3bc;
  --hero-bg:linear-gradient(180deg,#2bb3f3 0%,#6cd2ff 54%,#d8f3ff 100%);
  --hero-txt:#0b2c4a;--hero-pill-bg:#ffffffcc;--hero-pill-txt:#0b3b60;
- --bg:#eff7fc;--card:#ffffff;--txt:#16202a;--sub:#5e6c78;--line:#e4edf3;
+ --bg:#eff7fc;--card:#ffffff;--txt:#16202a;--sub:#52616e;--line:#e4edf3;
  --ok:#15803d;--warn:#b45309;--err:#dc2626;--blue:#0284c7;--chip:#f2f6fa;
  --shadow:0 4px 16px rgba(15,40,70,.06);
  --tile1-bg:#e0f4ff;--tile1-bd:#7dd3fc;--tile1-tx:#0369a1;
  --tile2-bg:#fef3c7;--tile2-bd:#fcd34d;--tile2-tx:#92400e;
  --tile3-bg:#fce7f3;--tile3-bd:#f9a8d4;--tile3-tx:#be185d;
+}
+html[data-font="lg"]{
+ --fs-body:16.5px;--fs-sm:15.5px;--fs-xs:14.5px;--fs-title:19px;--fs-big:37px;
 }
 html[data-theme="male"]{
  --red:#e11d48;--accent:#e11d48;--accent-soft:#ffe4e8;--accent-ring:#fda4af;
@@ -45,7 +49,7 @@ html[data-theme="female"]{
  --red:#db2777;--accent:#db2777;--accent-soft:#fce7f3;--accent-ring:#f9a8d4;
  --hero-bg:linear-gradient(180deg,#f472b6 0%,#fbcfe8 56%,#fff1f5 100%);
  --hero-txt:#6b143b;--hero-pill-bg:#ffffffd9;--hero-pill-txt:#831843;
- --bg:#fff6f9;--card:#ffffff;--txt:#3b1929;--sub:#7d5365;--line:#f5dbe6;
+ --bg:#fff6f9;--card:#ffffff;--txt:#3b1929;--sub:#744a5c;--line:#f5dbe6;
  --blue:#be185d;--chip:#fdf2f8;
  --shadow:0 4px 16px rgba(190,24,93,.07);
  --tile1-bg:#ffe4f1;--tile1-bd:#f9a8d4;--tile1-tx:#9d174d;
@@ -54,8 +58,8 @@ html[data-theme="female"]{
 }
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:var(--font-body);line-height:1.45;overflow-x:hidden;transition:background .25s}
-body{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:var(--font-body);font-size:var(--fs-body);line-height:1.55;overflow-x:hidden;transition:background .25s}
+body{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
 .num,b,.big,.val,.v{font-variant-numeric:tabular-nums}
 
 /* ===== Top Header ===== */
@@ -67,23 +71,23 @@ header{
 }
 .brand{display:flex;align-items:center;gap:8px;min-width:0}
 .brand-dot{
- width:32px;height:32px;border-radius:50%;overflow:hidden;border:2px solid #fff;
+ width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid #fff;
  box-shadow:0 2px 6px rgba(0,0,0,.15);flex-shrink:0;background:#fff;cursor:pointer;
 }
 .brand-dot img{width:100%;height:100%;object-fit:cover;display:block}
 header h1{
- margin:0;font-family:var(--font-display);font-size:18px;font-weight:900;
+ margin:0;font-family:var(--font-display);font-size:19px;font-weight:900;
  letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.hdr-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.hdr-right{display:flex;align-items:center;gap:5px;flex-shrink:0}
 .badge-hdr{
- font-family:var(--font-display);font-size:11px;font-weight:700;
+ font-family:var(--font-display);font-size:12px;font-weight:700;
  background:var(--hero-pill-bg);color:var(--hero-pill-txt);
  padding:4px 9px;border-radius:99px;backdrop-filter:blur(6px);
- border:1px solid rgba(255,255,255,.45);cursor:pointer;white-space:nowrap;
+ border:1px solid rgba(255,255,255,.5);cursor:pointer;white-space:nowrap;
 }
 
-/* ===== Hero Interactive Mascot Stage (Inspired by 券仔小站 + SUGOI JAPAN) ===== */
+/* ===== Hero Interactive Mascot Stage ===== */
 .hero-stage{
  background:var(--hero-bg);
  padding:6px 14px 36px;
@@ -100,19 +104,19 @@ header h1{
 .speech{
  display:inline-block;max-width:94%;position:relative;z-index:2;
  background:#fff;color:#1e293b;
- font-family:var(--font-display);font-size:14px;font-weight:700;
- padding:9px 15px;border-radius:99px;
+ font-family:var(--font-display);font-size:14.5px;font-weight:700;
+ padding:10px 16px;border-radius:99px;
  box-shadow:0 4px 14px rgba(15,23,42,.12);
- margin-bottom:12px;line-height:1.35;
+ margin-bottom:12px;line-height:1.4;
 }
 .speech::after{
  content:'';position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
  border-width:8px 8px 0 8px;border-style:solid;border-color:#fff transparent transparent transparent;
 }
 .mascot-wrap{
- position:relative;z-index:2;width:168px;height:168px;margin:0 auto;
+ position:relative;z-index:2;width:164px;height:164px;margin:0 auto;
  border-radius:50%;padding:5px;
- background:rgba(255,255,255,.85);
+ background:rgba(255,255,255,.88);
  box-shadow:0 12px 28px rgba(15,23,42,.18),0 0 0 6px rgba(255,255,255,.28);
  cursor:pointer;
  animation:floatY 3.4s ease-in-out infinite;
@@ -123,23 +127,23 @@ header h1{
 @keyframes pokePop{0%{transform:scale(1)}35%{transform:scale(1.1) rotate(-4deg)}70%{transform:scale(.95) rotate(3deg)}100%{transform:scale(1)}}
 .stage-hint{
  position:relative;z-index:2;display:inline-flex;align-items:center;gap:5px;
- margin-top:10px;padding:4px 12px;border-radius:99px;
- background:rgba(15,23,42,.55);color:#fff;font-size:11.5px;font-weight:600;
+ margin-top:10px;padding:5px 13px;border-radius:99px;
+ background:rgba(15,23,42,.58);color:#fff;font-size:12px;font-weight:600;
  font-family:var(--font-display);backdrop-filter:blur(6px);cursor:pointer;
 }
 
-/* Rising Curved Sheet below Hero Stage */
+/* Rising Curved Sheet */
 .sheet-wrap{
  position:relative;z-index:5;margin:-22px auto 0;max-width:620px;
  background:var(--bg);border-radius:26px 26px 0 0;padding:14px 12px 4px;
 }
 
-/* 3 Pastel Quick-Action Tiles (券仔小站 style) */
+/* 3 Pastel Quick-Action Tiles */
 .action-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
 .act-tile{
- margin:0;padding:12px 6px 10px;border-radius:18px;width:100%;
+ margin:0;padding:12px 6px 10px;border-radius:18px;width:100%;min-height:76px;
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
- font-family:var(--font-display);font-size:13.5px;font-weight:900;
+ font-family:var(--font-display);font-size:14px;font-weight:900;
  border:2px solid transparent;box-shadow:0 3px 10px rgba(0,0,0,.05);
  transition:transform .12s,box-shadow .12s;
 }
@@ -152,49 +156,49 @@ header h1{
 /* 2 Mini Status Strips */
 .mini-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .strip-btn{
- margin:0;padding:9px 11px;border-radius:14px;background:var(--card);color:var(--txt);
+ margin:0;padding:10px 12px;border-radius:15px;background:var(--card);color:var(--txt);
  border:1px solid var(--line);box-shadow:var(--shadow);
  display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;
 }
-.strip-btn .st-t{font-family:var(--font-display);font-size:12px;font-weight:700;color:var(--sub)}
-.strip-btn .st-v{font-family:var(--font-display);font-size:14px;font-weight:900;color:var(--accent);margin-top:1px}
-.strip-btn .arr{color:var(--sub);font-size:16px;font-weight:700}
+.strip-btn .st-t{font-family:var(--font-display);font-size:12.5px;font-weight:700;color:var(--sub)}
+.strip-btn .st-v{font-family:var(--font-display);font-size:14.5px;font-weight:900;color:var(--accent);margin-top:2px}
+.strip-btn .arr{color:var(--sub);font-size:17px;font-weight:700}
 
-/* Compact Mascot Companion Banner on other tabs */
+/* Compact Mascot Companion Banner */
 .mini-buddy{
  background:var(--card);border:1px solid var(--line);border-radius:16px;
- padding:10px 12px;margin-bottom:12px;box-shadow:var(--shadow);
+ padding:11px 13px;margin-bottom:12px;box-shadow:var(--shadow);
  display:flex;align-items:center;gap:10px;
 }
-.mini-buddy img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-ring);flex-shrink:0;cursor:pointer}
-.mini-buddy .mb-txt{flex:1;min-width:0;font-family:var(--font-display);font-size:13px;font-weight:700;line-height:1.35}
+.mini-buddy img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-ring);flex-shrink:0;cursor:pointer}
+.mini-buddy .mb-txt{flex:1;min-width:0;font-family:var(--font-display);font-size:var(--fs-sm);font-weight:700;line-height:1.4}
 
-/* ===== Main & Cards ===== */
+/* ===== Main & Cards (Apple HIG Breathing Space) ===== */
 main{max-width:620px;margin:auto}
 .tab-pad{padding:12px}
 .card{
- background:var(--card);border-radius:18px;padding:15px;margin-bottom:12px;
+ background:var(--card);border-radius:18px;padding:16px;margin-bottom:13px;
  box-shadow:var(--shadow);border:1px solid var(--line);
 }
 .card-title{
- font-family:var(--font-display);font-size:16px;font-weight:900;
- margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+ font-family:var(--font-display);font-size:var(--fs-title);font-weight:900;
+ margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;
 }
-label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px;font-weight:600}
+label{display:block;font-size:13.5px;color:var(--sub);margin:11px 0 5px;font-weight:600}
 input,select,textarea{
  width:100%;max-width:100%;min-width:0;display:block;
- padding:10px 12px;min-height:44px;border:1.5px solid #d7dfe7;border-radius:12px;
+ padding:10px 12px;min-height:46px;border:1.5px solid #d7dfe7;border-radius:12px;
  font-size:16px;color:var(--txt);background:#fff;-webkit-appearance:none;appearance:none;
  font-family:var(--font-body);transition:border-color .15s,box-shadow .15s;
 }
-input[type="date"]{min-height:44px;line-height:22px}
+input[type="date"]{min-height:46px;line-height:24px}
 select{
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2364748b' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
  background-repeat:no-repeat;background-position:right 11px center;padding-right:30px;
 }
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 button{
- border:0;border-radius:13px;padding:12px 14px;font-size:15px;font-weight:700;
+ border:0;border-radius:14px;padding:13px 16px;font-size:16px;font-weight:700;
  background:var(--accent);color:#fff;width:100%;margin-top:12px;cursor:pointer;
  font-family:var(--font-display);letter-spacing:.02em;transition:opacity .15s,transform .1s;
 }
@@ -202,7 +206,7 @@ button:active{transform:scale(.985);opacity:.92}
 button:disabled{opacity:.5;cursor:not-allowed}
 button.sec{background:var(--chip);color:var(--txt);border:1px solid var(--line)}
 button.out{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
-button.sm-btn{width:auto;margin:0;padding:6px 11px;font-size:12.5px;border-radius:10px}
+button.sm-btn{width:auto;margin:0;padding:7px 12px;font-size:13px;border-radius:10px}
 .row{display:flex;gap:8px;align-items:flex-end}.row>*{flex:1;min-width:0}
 .row-c{display:flex;gap:8px;align-items:center}.row-c>*{min-width:0}
 
@@ -210,93 +214,96 @@ button.sm-btn{width:auto;margin:0;padding:6px 11px;font-size:12.5px;border-radiu
 .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{
- flex:0 0 auto;width:auto;margin:0;padding:7px 12px;border-radius:99px;
- background:var(--chip);color:var(--txt);font-size:13px;font-weight:600;
+ flex:0 0 auto;width:auto;margin:0;padding:8px 13px;border-radius:99px;
+ background:var(--chip);color:var(--txt);font-size:13.5px;font-weight:600;
  font-family:var(--font-display);border:1px solid var(--line);white-space:nowrap;
 }
 .chip.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-ring);font-weight:800}
 
-/* Bottom Nav */
+/* 2026 iOS Liquid Glass Floating Pill Bottom Nav */
 nav{
- position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;
- background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
- border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
- box-shadow:0 -2px 12px rgba(15,23,42,.05);
+ position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));
+ max-width:596px;margin:auto;z-index:35;display:flex;padding:5px 4px;
+ background:rgba(255,255,255,.84);
+ backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+ border:1px solid rgba(255,255,255,.8);border-radius:26px;
+ box-shadow:0 8px 28px rgba(15,23,42,.13),0 1px 3px rgba(15,23,42,.06);
 }
 nav button{
- flex:1;margin:0;padding:8px 4px 6px;background:none;color:#8e99a4;
- border-radius:0;font-size:11.5px;font-weight:700;font-family:var(--font-display);
- display:flex;flex-direction:column;align-items:center;gap:2px;
+ flex:1;margin:0;padding:6px 2px 5px;background:none;color:#64748b;
+ border-radius:20px;font-size:11.5px;font-weight:700;font-family:var(--font-display);
+ display:flex;flex-direction:column;align-items:center;gap:2px;transition:background .15s,color .15s;
 }
-nav button.on{color:var(--accent)}
-nav button .ic{font-size:21px;line-height:1.1}
+nav button.on{color:var(--accent);background:var(--accent-soft)}
+nav button .ic{font-size:20px;line-height:1.1}
 
-/* Typography & Stats */
-.big{font-family:var(--font-display);font-size:30px;font-weight:900;color:var(--accent);letter-spacing:-.5px}
-.sm{font-size:13px;color:var(--sub)}
-.xs{font-size:12px;color:var(--sub)}
+/* Typography & Stats (Apple HIG Scale) */
+.big{font-family:var(--font-display);font-size:var(--fs-big);font-weight:900;color:var(--accent);letter-spacing:-.6px;line-height:1.15}
+.sm{font-size:var(--fs-sm);color:var(--sub)}
+.xs{font-size:var(--fs-xs);color:var(--sub);line-height:1.5}
 .ok{color:var(--ok);font-weight:700}.no{color:var(--warn);font-weight:700}.err{color:var(--err);font-weight:700}
 
 /* List items */
-.item{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:9px 0;border-bottom:1px solid #f0f3f6}
+.item{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px solid #f0f3f6}
 .item:last-child{border:0}
 .item-l{flex:1;min-width:0;word-break:break-word}
-.item-r{flex-shrink:0;white-space:nowrap;display:flex;align-items:center;gap:4px;font-weight:700}
-.ic-btn{background:var(--chip);color:var(--txt);width:32px;height:32px;padding:0;margin:0;border-radius:9px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+.item-r{flex-shrink:0;white-space:nowrap;display:flex;align-items:center;gap:5px;font-weight:700}
+.ic-btn{background:var(--chip);color:var(--txt);width:36px;height:36px;padding:0;margin:0;border-radius:10px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line)}
 .ic-btn.del{background:#ffecec;color:#c00;border-color:#fecaca}
 
 /* Summary grids & comparisons */
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.stat-box{background:var(--chip);border-radius:12px;padding:9px 6px;text-align:center;border:1px solid var(--line)}
-.stat-box .k{font-size:11px;color:var(--sub);font-weight:600}
-.stat-box .v{font-family:var(--font-display);font-size:15px;font-weight:900;margin-top:2px}
-.stat-box .s{font-size:11px;color:var(--sub)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat-box{background:var(--chip);border-radius:13px;padding:10px 6px;text-align:center;border:1px solid var(--line)}
+.stat-box .k{font-size:12px;color:var(--sub);font-weight:600}
+.stat-box .v{font-family:var(--font-display);font-size:16px;font-weight:900;margin-top:3px}
+.stat-box .s{font-size:12px;color:var(--sub)}
 
-.cmp-box{background:#f8fafc;border:1px solid var(--line);border-radius:13px;padding:10px;margin-top:9px}
+.cmp-box{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:11px;margin-top:10px}
 .cmp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-.cmp-col{background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:8px}
+.cmp-col{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:9px}
 .cmp-col.act{border-color:var(--accent);background:var(--accent-soft)}
-.cmp-col .tag{font-size:11px;color:var(--sub);display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:600}
-.cmp-col .val{font-family:var(--font-display);font-size:17px;font-weight:900;margin-top:3px}
-.pill{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:99px;font-weight:700;background:#e0f2fe;color:#0369a1;white-space:nowrap;flex-shrink:0}
+.cmp-col .tag{font-size:12px;color:var(--sub);display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:600}
+.cmp-col .val{font-family:var(--font-display);font-size:18px;font-weight:900;margin-top:3px}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;font-weight:700;background:#e0f2fe;color:#0369a1;white-space:nowrap;flex-shrink:0}
 .pill.red{background:var(--accent);color:#fff}
-.pill.ok{background:#dcfce7;color:var(--ok)}
-.pill.warn{background:#fef3c7;color:var(--warn)}
+.pill.ok{background:#dcfce7;color:#15803d}
+.pill.warn{background:#fef3c7;color:#92400e}
+.pill.err{background:#fee2e2;color:#b91c1c}
 
 /* Progress bar */
-.prog-wrap{margin-top:8px}
-.prog-bar{height:10px;background:#e5ebf0;border-radius:99px;overflow:hidden;margin:5px 0}
+.prog-wrap{margin-top:9px}
+.prog-bar{height:10px;background:#e5ebf0;border-radius:99px;overflow:hidden;margin:6px 0}
 .prog-fill{height:100%;background:var(--ok);border-radius:99px;transition:width .25s}
 .prog-fill.warn{background:#f59e0b}
 .prog-fill.over{background:var(--err)}
 
 /* Alerts & Banners */
-.notice{padding:9px 11px;border-radius:12px;font-size:12.5px;margin-top:8px;line-height:1.45}
+.notice{padding:10px 12px;border-radius:12px;font-size:13.5px;margin-top:9px;line-height:1.5}
 .notice.info{background:#eff6ff;color:#1e40af;border:1px solid #dbeafe}
 .notice.warn{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
 .notice.err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
 .notice.mix{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;display:flex;justify-content:space-between;align-items:center;gap:8px}
 
 /* Status 3-stage segment */
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.seg button{margin:0;padding:8px 4px;font-size:12px;background:var(--chip);color:#555;border:1.5px solid transparent;border-radius:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:11px}
+.seg button{margin:0;padding:9px 4px;font-size:12.5px;background:var(--chip);color:#555;border:1.5px solid transparent;border-radius:11px}
 .seg button.s0{background:#fffbeb;color:#92400e;border-color:#fcd34d;font-weight:800}
 .seg button.s1{background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;font-weight:800}
 .seg button.s2{background:#ecfdf5;color:#166534;border-color:#6ee7b7;font-weight:800}
 
 /* Receipt thumbnail */
-.thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;border:1.5px solid var(--line);cursor:pointer;flex-shrink:0}
-.chk-row{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;color:var(--sub);cursor:pointer}
-.chk-row input[type="checkbox"]{width:18px;height:18px;min-height:18px;padding:0;border-radius:4px;-webkit-appearance:checkbox;appearance:checkbox;flex-shrink:0}
+.thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1.5px solid var(--line);cursor:pointer;flex-shrink:0}
+.chk-row{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13.5px;color:var(--sub);cursor:pointer}
+.chk-row input[type="checkbox"]{width:20px;height:20px;min-height:20px;padding:0;border-radius:5px;-webkit-appearance:checkbox;appearance:checkbox;flex-shrink:0}
 
 /* Details panel */
-details.g-edit{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
-details.g-edit summary{font-family:var(--font-display);font-size:13px;color:var(--blue);font-weight:700;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
+details.g-edit{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+details.g-edit summary{font-family:var(--font-display);font-size:14px;color:var(--blue);font-weight:700;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
 details.g-edit summary::-webkit-details-marker{display:none}
 details.g-edit[open] summary{margin-bottom:6px}
 
 /* Live preview bar */
-.live-prev{background:var(--accent-soft);border:1px solid var(--accent-ring);border-radius:12px;padding:9px 12px;margin-top:10px;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;color:var(--txt)}
+.live-prev{background:var(--accent-soft);border:1px solid var(--accent-ring);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;color:var(--txt)}
 
 /* IP Outfit Picker Cards */
 .ip-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px}
@@ -307,41 +314,67 @@ details.g-edit[open] summary{margin-bottom:6px}
 .ip-card.on{border-color:var(--accent);background:var(--accent-soft)}
 .ip-card img{width:68px;height:68px;border-radius:14px;object-fit:cover;flex-shrink:0;border:1px solid var(--line)}
 .ip-card .ip-info{flex:1;min-width:0}
-.ip-card .ip-name{font-family:var(--font-display);font-size:15px;font-weight:900}
-.ip-card .ip-desc{font-size:12px;color:var(--sub);margin-top:2px;font-weight:400;line-height:1.35}
+.ip-card .ip-name{font-family:var(--font-display);font-size:15.5px;font-weight:900}
+.ip-card .ip-desc{font-size:13px;color:var(--sub);margin-top:2px;font-weight:400;line-height:1.4}
 
 /* Modal */
-.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:14px}
 .modal-bg.on{display:flex}
-.modal{background:#fff;border-radius:20px;padding:16px;width:100%;max-width:460px;max-height:88vh;overflow-y:auto;box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.modal{background:#fff;border-radius:20px;padding:16px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;box-shadow:0 16px 40px rgba(0,0,0,.25)}
 .modal img.full{width:100%;height:auto;border-radius:12px;display:block}
 
 /* Toast */
 #toast{
  position:fixed;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-14px);
  z-index:60;background:rgba(15,23,42,.92);color:#fff;padding:10px 18px;border-radius:99px;
- font-family:var(--font-display);font-size:13.5px;font-weight:700;
+ font-family:var(--font-display);font-size:14px;font-weight:700;
  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center;
  box-shadow:0 6px 18px rgba(0,0,0,.2);
 }
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* Fee Cheat-Sheet Modal & Category Pills */
+/* Fee Cheat-Sheet, Category Pills, Q&A, Checklist & Airport Matrix */
 .cat-pills{display:flex;gap:5px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .cat-pills::-webkit-scrollbar{display:none}
 .cat-pill{
- flex:0 0 auto;width:auto;margin:0;padding:4px 10px;border-radius:99px;
- background:transparent;color:var(--sub);font-size:12px;font-weight:700;
+ flex:0 0 auto;width:auto;margin:0;padding:5px 11px;border-radius:99px;
+ background:transparent;color:var(--sub);font-size:12.5px;font-weight:700;
  font-family:var(--font-display);border:1px solid var(--line);white-space:nowrap;
 }
 .cat-pill.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.guide-hero{background:var(--accent-soft);border:1px solid var(--accent-ring);border-radius:12px;padding:9px 11px;font-size:12.5px;font-weight:700;color:var(--txt);margin-bottom:10px;text-align:center}
-.guide-sec{font-family:var(--font-display);font-size:13.5px;font-weight:900;color:var(--accent);margin:12px 0 5px;padding-bottom:3px;border-bottom:1.5px solid var(--accent-soft)}
-.guide-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:12.5px}
+.guide-hero{background:var(--accent-soft);border:1px solid var(--accent-ring);border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:700;color:var(--txt);margin-bottom:10px;text-align:center}
+.guide-sec{font-family:var(--font-display);font-size:14.5px;font-weight:900;color:var(--accent);margin:13px 0 6px;padding-bottom:3px;border-bottom:1.5px solid var(--accent-soft)}
+.guide-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:13.5px}
 .guide-row:last-child{border:0}
-.guide-tbl{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}
-.guide-tbl th,.guide-tbl td{border:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.guide-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.guide-tbl th,.guide-tbl td{border:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:middle}
 .guide-tbl th{background:var(--chip);font-family:var(--font-display);font-weight:800;white-space:nowrap}
+.cell-ok{background:#dcfce7;color:#15803d;font-weight:700;text-align:center}
+.cell-warn{background:#fef3c7;color:#92400e;font-weight:700;text-align:center}
+.cell-no{background:#fee2e2;color:#b91c1c;font-weight:700;text-align:center}
+
+/* Q&A Accordion & Checklist */
+.qa-item{border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.qa-item summary{font-family:var(--font-display);font-size:14.5px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;color:var(--txt)}
+.qa-item summary::-webkit-details-marker{display:none}
+.qa-item .qa-a{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:14px;color:var(--sub);line-height:1.6}
+.qa-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:900;flex-shrink:0;margin-right:4px}
+.cl-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #f1f5f9;cursor:pointer;font-size:14px;line-height:1.45}
+.cl-row:last-child{border:0}
+.cl-row input[type="checkbox"]{width:21px;height:21px;min-height:21px;margin-top:1px;padding:0;border-radius:6px;-webkit-appearance:checkbox;appearance:checkbox;flex-shrink:0}
+.cl-row.done span{text-decoration:line-through;color:#94a3b8}
+.cl-row.hot{background:#fef2f2;padding:8px 10px;border-radius:10px;border:1px solid #fecaca;margin:4px 0}
+
+/* Japanese Phrase Show-to-Staff Card */
+.jp-btn{
+ margin:0 0 8px;padding:11px 13px;border-radius:14px;background:var(--chip);color:var(--txt);
+ border:1.5px solid var(--line);text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.jp-btn .jp-main{font-size:15.5px;font-weight:800;color:var(--txt)}
+.jp-btn .jp-sub{font-size:13px;color:var(--sub);margin-top:2px;font-weight:500}
+.jp-big-box{background:#111827;color:#fff;border-radius:16px;padding:24px 16px;text-align:center;margin:8px 0}
+.jp-big-box .jp-xl{font-size:28px;font-weight:900;line-height:1.45;letter-spacing:.03em}
+.jp-big-box .jp-zh{font-size:15px;color:#cbd5e1;margin-top:12px}
 
 .tab{display:none}.tab.on{display:block}
 </style>
@@ -354,6 +387,7 @@ details.g-edit[open] summary{margin-bottom:6px}
   <h1>日本東京退稅仔</h1>
  </div>
  <div class="hdr-right">
+  <span class="badge-hdr" id="hdrFont" onclick="toggleFontSize()" title="切換標準／大字">Aa</span>
   <span class="badge-hdr" id="hdrCur" onclick="switchTab('set')">TWD</span>
   <span class="badge-hdr" id="netBadge">2026 新制</span>
  </div>
@@ -587,12 +621,118 @@ details.g-edit[open] summary{margin-bottom:6px}
  </div>
 </section>
 
-<!-- ==================== TAB 4: 設定 ==================== -->
+<!-- ==================== TAB 4: 攻略 & Q&A ==================== -->
+<section id="t-qa" class="tab tab-pad">
+ <div class="mini-buddy">
+  <img class="buddy-sync" src="./ip-general.jpg" alt="退稅仔" onclick="openThemeModal()">
+  <div class="mb-txt" id="qaBuddyTxt">出境前必睇！成田／羽田機台樓層、實戰檢查清單同 Top 10 防雷 Q&A 全離線可用～</div>
+  <button type="button" class="sm-btn out" onclick="openGuideModal()">費率表</button>
+ </div>
+
+ <!-- 1. 出境機場選擇 + 機場領現矩陣 & 成田/羽田機台表 -->
+ <div class="card">
+  <div class="card-title">
+   <span>🛫 我的出境機場＆機台速查</span>
+   <span class="pill" id="qaAirportPill">成田 T2</span>
+  </div>
+  <label for="qaAirport" style="margin-top:2px">選擇本次回程出境機場（會同步套用到「退稅」頁自動避坑提醒）</label>
+  <select id="qaAirport" onchange="setAirport(this.value)"></select>
+  <div id="airportFocus" style="margin-top:8px"></div>
+
+  <details class="g-edit" open>
+   <summary><span>💵 機場能不能領現金？（三步驟對照表）</span><span>▾</span></summary>
+   <div class="xs" style="margin-bottom:6px">① 看收據退稅公司（店家決定）→ ② 看哪個機場出境 → ③ 決定退卡或領現。<br>※ <b>免稅品一定要在託運行李前先給海關確認！</b></div>
+   <table class="guide-tbl">
+    <thead><tr><th>退稅公司</th><th>關西/新千歲</th><th>成田 NRT</th><th>羽田 HND</th></tr></thead>
+    <tbody>
+     <tr><td><b>J-TaxRefund</b><br><span class="xs">唐吉/UNIQLO/Bic</span></td><td class="cell-ok">可以</td><td class="cell-ok">可以<br><span style="font-size:11px;font-weight:500">藍機須先登錄</span></td><td class="cell-warn">可以<br><span style="font-size:11px;font-weight:500">須先登錄</span></td></tr>
+     <tr><td><b>JPrefund</b><br><span class="xs">3COINS/HANDS</span></td><td class="cell-warn">可以<br><span style="font-size:11px;font-weight:500">須先登錄</span></td><td class="cell-warn">可以<br><span style="font-size:11px;font-weight:500">須先登錄</span></td><td class="cell-warn">可以<br><span style="font-size:11px;font-weight:500">須先登錄</span></td></tr>
+     <tr><td><b>Global Blue</b><br><span class="xs">多數百貨/Yodobashi</span></td><td class="cell-warn">看店家</td><td class="cell-warn">看店家<br><span style="font-size:11px;font-weight:500">藍機不行</span></td><td class="cell-no">不行</td></tr>
+     <tr><td><b>PIE VAT / Ocean</b><br><span class="xs">三井Outlet/Animate</span></td><td class="cell-no">不行</td><td class="cell-no">不行</td><td class="cell-no">不行</td></tr>
+    </tbody>
+   </table>
+  </details>
+
+  <details class="g-edit">
+   <summary><span>📍 成田 NRT・羽田 HND 機台樓層＆營業時間全表</span><span>▾</span></summary>
+   <div class="guide-sec" style="margin-top:6px">成田機場 NRT</div>
+   <table class="guide-tbl">
+    <thead><tr><th>項目</th><th>T1</th><th>T2</th><th>T3</th></tr></thead>
+    <tbody>
+     <tr><td><b>海關確認</b></td><td><b>4 樓</b></td><td><b>3 樓</b></td><td><b>2 樓</b></td></tr>
+     <tr><td><b>Cash Japan</b><br><span class="xs">出境審查後</span></td><td><b>3 樓</b> 南北翼<br>06:00–23:00</td><td><b>3 樓</b><br>06:00–23:00</td><td><b>3 樓</b><br>06:00–22:00</td></tr>
+     <tr><td><b>藍色機台</b><br><span class="xs">安檢前</span></td><td><b>4 樓</b> 中央棟<br>06:00–24:00</td><td><b>3 樓</b> 本館<br>06:00–24:00</td><td class="cell-no">無</td></tr>
+    </tbody>
+   </table>
+   <div class="xs" style="margin-top:5px">• <b>Cash Japan</b>：支援 J-TaxRefund、JPrefund、Global Blue（<b>每次最多 10 萬日圓</b>）。<br>• <b>藍色機台（Self Tax Refund）</b>：支援 J-TaxRefund、JPrefund，<b>必須先登錄，不能領 Global Blue</b>。</div>
+
+   <div class="guide-sec">羽田機場 HND</div>
+   <table class="guide-tbl">
+    <thead><tr><th>項目</th><th>第 2 航廈</th><th>第 3 航廈</th></tr></thead>
+    <tbody>
+     <tr><td><b>海關確認</b></td><td>出發大廳（安檢前）</td><td><b>3 樓</b>（安檢前）</td></tr>
+     <tr><td><b>藍色機台</b><br><span class="xs">出境審查後</span></td><td><b>3 樓</b><br>06:45–隔日 01:30</td><td><b>3 樓</b><br><b>24 小時</b></td></tr>
+    </tbody>
+   </table>
+   <div class="notice err">🚫 <b>Global Blue 在羽田不能領現金！</b>逛百貨／Yodobashi／Onitsuka 從羽田出境，請直接選退信用卡（建議日圓雙幣卡／JCB）。J-TaxRefund 與 JPrefund 在羽田領現皆須先登錄。</div>
+  </details>
+ </div>
+
+ <!-- 2. 結帳亮給店員看日文卡 -->
+ <div class="card">
+  <div class="card-title"><span>🗣️ 結帳亮給店員看（點一下全螢幕放大）</span></div>
+  <button type="button" class="jp-btn" onclick="openJpCard('空港で現金で受け取れますか？','可以在機場領現金嗎？（結帳前先確認店家是否開放機場領現）')">
+   <div><div class="jp-main">空港で現金で受け取れますか？</div><div class="jp-sub">可以在機場領現金嗎？</div></div>
+   <span class="pill">放大</span>
+  </button>
+  <button type="button" class="jp-btn" onclick="openJpCard('免税手続きをお願いします。','請幫我辦理退稅手續。（出示護照正本）')">
+   <div><div class="jp-main">免税手続きをお願いします。</div><div class="jp-sub">請幫我辦理退稅手續。</div></div>
+   <span class="pill">放大</span>
+  </button>
+  <button type="button" class="jp-btn" style="margin-bottom:0" onclick="openJpCard('日本にいる間に使うものは、別会計にしてください。','要在日本期間吃掉／用掉的商品，請幫我分開結帳。')">
+   <div><div class="jp-main">日本にいる間に使うものは、別会計にしてください。</div><div class="jp-sub">要在日本吃掉／用掉的消耗品，請分開結帳。</div></div>
+   <span class="pill">放大</span>
+  </button>
+ </div>
+
+ <!-- 3. 互動式退稅檢查清單 -->
+ <div class="card">
+  <div class="card-title">
+   <span>✅ 退稅實戰檢查清單（可打勾存檔）</span>
+   <button type="button" class="sm-btn sec" onclick="resetChecklist()">重設</button>
+  </div>
+  <div id="clProg"></div>
+  <div id="clBody"></div>
+ </div>
+
+ <!-- 4. 常見問題 Q&A + 最容易出錯 10 件事 -->
+ <div class="card">
+  <div class="card-title"><span>❓ Q&A 與最容易出錯的 10 件事</span></div>
+  <input id="qaQ" type="search" placeholder="🔍 搜尋問題（如：託運、紅燈、台幣卡、消耗品、3週…）" oninput="renderQaList()" style="margin-bottom:10px">
+  <div id="qaList"></div>
+  <div class="xs" style="margin-top:6px">※ 資訊查證整理：2026/12/23–12/24，不同分店與機場規定可能微調，出發前請再確認。</div>
+ </div>
+</section>
+
+<!-- ==================== TAB 5: 設定 ==================== -->
 <section id="t-set" class="tab tab-pad">
  <div class="card">
   <div class="card-title">
-   <span>🎨 退稅仔 IP 造型與主題色</span>
+   <span>🎨 退稅仔 IP 造型、字體與出境機場</span>
    <button type="button" class="sm-btn sec" onclick="openThemeModal()">查看大圖</button>
+  </div>
+  <div class="row" style="margin-bottom:10px">
+   <div>
+    <label for="setAirport" style="margin-top:0">回程出境機場</label>
+    <select id="setAirport" onchange="setAirport(this.value)"></select>
+   </div>
+   <div>
+    <label for="setFont" style="margin-top:0">文字大小（港澳台舒適閱讀）</label>
+    <select id="setFont" onchange="setFontSize(this.value)">
+     <option value="md">標準字體（iOS HIG）</option>
+     <option value="lg">放大字體（更輕鬆易讀）</option>
+    </select>
+   </div>
   </div>
   <div class="ip-grid" id="setIpGrid"></div>
  </div>
@@ -649,7 +789,7 @@ details.g-edit[open] summary{margin-bottom:6px}
    <span>🏢 各退稅公司預設手續費率 (%)</span>
    <button type="button" class="sm-btn sec" onclick="resetDefaultFees()">還原預設</button>
   </div>
-  <div class="xs" style="margin-bottom:6px">依 2026/11～12 最新通路行情預填（個別店家可於「新增」或「退稅」頁獨立覆寫為 0% 或定額 ¥）。</div>
+  <div class="xs" style="margin-bottom:6px">依 2026/12/24 最新通路行情預填（個別店家可於「新增」或「退稅」頁獨立覆寫為 0% 或定額 ¥）。</div>
   <div id="fees"></div>
   <button type="button" onclick="saveSet()">💾 儲存所有設定</button>
  </div>
@@ -673,13 +813,26 @@ details.g-edit[open] summary{margin-bottom:6px}
 </section>
 </main>
 
-<!-- Bottom Nav -->
+<!-- Bottom Nav (Liquid Glass 5-Tab Pill) -->
 <nav aria-label="主導覽列">
  <button type="button" class="on" data-t="add" aria-current="page"><span class="ic">✏️</span>新增</button>
  <button type="button" data-t="list"><span class="ic">🧾</span>紀錄</button>
  <button type="button" data-t="tax"><span class="ic">💴</span>退稅</button>
+ <button type="button" data-t="qa"><span class="ic">❓</span>攻略</button>
  <button type="button" data-t="set"><span class="ic">⚙️</span>設定</button>
 </nav>
+
+<!-- Japanese Phrase Full-Screen Card Modal -->
+<div class="modal-bg" id="jpModal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal('jpModal')">
+ <div class="modal">
+  <div class="card-title"><span>🗣️ 亮給日本店員看</span><button type="button" class="sm-btn sec" onclick="closeModal('jpModal')">關閉</button></div>
+  <div class="jp-big-box">
+   <div class="jp-xl" id="jpModalMain"></div>
+   <div class="jp-zh" id="jpModalSub"></div>
+  </div>
+  <button type="button" class="sec" style="margin-top:6px" onclick="closeModal('jpModal')">返回</button>
+ </div>
+</div>
 
 <!-- IP Outfit Switcher Modal -->
 <div class="modal-bg" id="themeModal" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle" onclick="if(event.target===this)closeModal('themeModal')">
@@ -905,7 +1058,73 @@ const PRESETS = [
  { id:'3coins',   grp:'misc', label:'3COINS 每筆¥320', store:'3COINS', co:2, mode:'fixed', fee:320, feeText:'每筆 ¥320', cat:'gen', tip:'每筆定額 ¥320（未稅¥5,000相當於6.4%，建議湊高金額再退）' },
  { id:'fancl',    grp:'misc', label:'FANCL 3.5%', store:'FANCL', co:2, mode:'excl', fee:3.5, feeText:'3.5%', cat:'con', tip:'未稅 3.5%（JPrefund）' },
  { id:'animate',  grp:'misc', label:'Animate 2.1%+轉帳費', store:'Animate 安利美特', co:5, mode:'excl', fee:2.1, feeText:'2.1%＋轉帳費', cat:'gen', tip:'Ocean 平台：2.1%＋轉帳費 0.5%（最低 ¥180）；不提供現金退款' },
- { id:'surugaya', grp:'misc', label:'駿河屋 4%', store:'駿河屋', co:0, mode:'excl', fee:4, feeText:'4%', cat:'gen', tip:'未稅 4%（部分分店若支援 JPrefund 費率較低，請以現場為準）' }
+ { id:'surugaya', grp:'misc', label:'駿河屋 4%', store:'駿河屋', co:0, mode:'excl', fee:4, feeText:'4%', cat:'gen', tip:'未稅 4%（部分分店若支援 JPrefund 費率較低，請以現場為準）' },
+ { id:'beams',    grp:'fash', label:'BEAMS/UA 先問店家', store:'BEAMS / UNITED ARROWS', co:6, mode:'excl', fee:0, feeText:'先問店家', cat:'gen', tip:'不同分店平台與費率可能不同，結帳前先問店員是否支援機場領現' },
+ { id:'odakyu',   grp:'dept', label:'小田急/京王 先問櫃檯', store:'小田急 / 京王百貨', co:6, mode:'excl', fee:0, feeText:'先問櫃檯', cat:'gen', tip:'百貨多數須當天帶護照、商品、收據與本人卡到免稅櫃檯辦理' }
+];
+
+const AIRPORTS = {
+ NRT_T1: { short:'成田 T1', name:'成田機場 第1航廈 (NRT T1)', isHnd:false, isNrt:true,
+  customs:'4 樓（安檢・託運前）',
+  cash:'Cash Japan：出境審查後 3 樓南北翼（06:00–23:00，支援 J-Tax/JPrefund/Global Blue，每次上限 ¥100,000）｜藍色機台：安檢前 4 樓中央棟（06:00–24:00，支援 J-Tax/JPrefund 須先登錄，不能領 Global Blue）' },
+ NRT_T2: { short:'成田 T2', name:'成田機場 第2航廈 (NRT T2)', isHnd:false, isNrt:true,
+  customs:'3 樓（安檢・託運前）',
+  cash:'Cash Japan：出境審查後 3 樓（06:00–23:00，支援 J-Tax/JPrefund/Global Blue，每次上限 ¥100,000）｜藍色機台：安檢前 3 樓本館（06:00–24:00，支援 J-Tax/JPrefund 須先登錄，不能領 Global Blue）' },
+ NRT_T3: { short:'成田 T3', name:'成田機場 第3航廈 (NRT T3)', isHnd:false, isNrt:true,
+  customs:'2 樓（安檢・託運前）',
+  cash:'Cash Japan：出境審查後 3 樓（06:00–22:00，支援 J-Tax/JPrefund/Global Blue，每次上限 ¥100,000）｜⚠️ T3 無藍色機台' },
+ HND_T2: { short:'羽田 T2', name:'羽田機場 第2航廈 (HND T2)', isHnd:true, isNrt:false,
+  customs:'出發大廳（安檢・託運前）',
+  cash:'藍色機台：出境審查後 3 樓（06:45–隔日 01:30；支援 J-Tax/JPrefund，皆須先登錄）｜🚫 Global Blue 在羽田不能領現金！' },
+ HND_T3: { short:'羽田 T3', name:'羽田機場 第3航廈 (HND T3)', isHnd:true, isNrt:false,
+  customs:'3 樓（安檢・託運前）',
+  cash:'藍色機台：出境審查後 3 樓（24 小時；支援 J-Tax/JPrefund，皆須先登錄）｜🚫 Global Blue 在羽田不能領現金！' },
+ KIX_CTS:{ short:'關西/新千歲', name:'關西 (KIX) / 新千歲 (CTS) 等機場', isHnd:false, isNrt:false,
+  customs:'出境大廳（安檢・託運前）',
+  cash:'J-TaxRefund 可領現金；JPrefund 須先登錄；Global Blue 視店家開放；PIE VAT / Ocean 不提供現金' }
+};
+
+const CHECKLIST = [
+ { sec:'✈️ 出發前', items:[
+  { id:'pre1', txt:'註冊 Visit Japan Web（VJW）、PIE VAT App、JPrefund' },
+  { id:'pre2', txt:'準備本人名下 JCB 卡＋一張 Visa/Mastercard，確認海外能收簡訊驗證碼' },
+  { id:'pre3', txt:'確認回程航廈的機場現金機台時間與店家退稅手續費' }
+ ]},
+ { sec:'🛍️ 購物時', items:[
+  { id:'shop1', txt:'帶護照正本；同店同日滿未稅 ¥5,000，先付含稅全額' },
+  { id:'shop2', txt:'要在日本吃掉、用掉的消耗品「另外分開結帳」' },
+  { id:'shop3', txt:'確認收據上的退稅公司（由店家決定，不可自選）' },
+  { id:'shop4', txt:'PIE VAT（三井 Outlet / LaLaport / Montbell）：當天離店前用 App 送出，離開後不能補辦！', hot:true },
+  { id:'shop5', txt:'百貨公司：購買當天帶護照、商品、收據與本人信用卡到免稅櫃檯辦理' },
+  { id:'shop6', txt:'Global Blue：辦理時就先講清楚要退卡還是領現金（羽田不能領現）' },
+  { id:'shop7', txt:'JPrefund 保留 QR Code；J-TaxRefund 消費後再網頁註冊（姓名先姓後名）' },
+  { id:'shop8', txt:'買完到出境前：消耗品不要拆封；衣服/電器若先用須留包裝與型號標籤（百貨商品建議先別用）' }
+ ]},
+ { sec:'🛫 出境當天（照順序做）', items:[
+  { id:'dep1', txt:'① 先不要託運！帶全部免稅品與護照到出境大廳（購買隔天起 90 天內）', hot:true },
+  { id:'dep2', txt:'② 刷免稅手續機台或用 VJW（每人必做；國內轉國際線在最後離境機場辦）' },
+  { id:'dep3', txt:'③ 看燈號：🟢 綠燈確認完成 ／ 🔴 紅燈帶商品給海關檢查（拒檢拿不到退款）' },
+  { id:'dep4', txt:'④ 完成海關確認後，再去託運、過安檢、出境審查' },
+  { id:'dep5', txt:'⑤ 領現金請帶同一本護照找機台（成田 T1/T2 藍色機台在安檢前；Cash Japan 與羽田在出境後）' }
+ ]},
+ { sec:'🏠 回國後追蹤', items:[
+  { id:'ret1', txt:'Global Blue：離開日本 3 週內設定好收款方式（逾期改寄虛擬預付卡！）', hot:true },
+  { id:'ret2', txt:'J-TaxRefund 購買隔天起 180 天內登錄；JPrefund 購買日起 200 天內登錄' },
+  { id:'ret3', txt:'追蹤信用卡／帳戶入帳（約幾天至 8 週，可在本 App「退稅」頁切換成 ✅ 已入帳）' }
+ ]}
+];
+
+const QA_ITEMS = [
+ { n:1, q:'還沒海關確認就先託運行李怎麼辦？（損失最大！）', a:'整趟退稅都可能拿不到！2026 新制務必先帶全部免稅品與護照在出境大廳刷免稅機台（或用 VJW）看到綠燈，才能把行李拿去託運。' },
+ { n:2, q:'消耗品在日本不小心拆封吃掉／用掉，或少帶一件怎麼辦？', a:'<b>不要去刷免稅機台</b>，請直接向海關窗口誠實申報！該張收據會整張無法退稅。為了避免連累其他商品，要在日本吃掉或用掉的零食藥妝結帳時務必分開結帳。' },
+ { n:3, q:'衣服、鞋子或電器在日本期間可以先穿／先用嗎？', a:'衣服、電器等非消耗品原則上可以先使用，但<b>務必保留原本包裝盒與型號標籤</b>以備海關抽檢核對；百貨公司購買的精品／商品建議出境前先不要拆用。所有確認過的商品一定要帶出日本，否則會被追繳消費稅並可能受罰。' },
+ { n:4, q:'PIE VAT 忘了在當天申請，回飯店或到機場可以補辦嗎？', a:'<b>不能補辦！</b>三井 Outlet、LaLaport、SHIBUYA109、Montbell、The Gundam Base 等 PIE VAT 店家要求當天離店或離開商場前用 App 送出申請，離開後無法補辦，且 PIE VAT 不提供現金退款。' },
+ { n:5, q:'Global Blue 退台幣卡／一般外幣卡為什麼少領好多？', a:'Global Blue 退到台幣或非日圓卡時，<b>換匯常加收 2%～4%，且每筆最多再扣 1 歐元</b>！建議綁定本人名下<b>日圓雙幣扣帳卡或 JCB 卡</b>；若從成田/關西出境且金額較大，也可比較 Cash Japan 現金（每次上限 10 萬日圓）。' },
+ { n:6, q:'Global Blue 超過 3 週忘記設定收款卡會怎樣？', a:'離開日本超過 3 週沒設定好收款方式，系統會改寄「虛擬預付卡」，無法再用原本的方式請款。建議購物或回國當天立刻完成綁卡。' },
+ { n:7, q:'在機場領現金為什麼掃不到或領不到？', a:'常見原因有三：① <b>藍色機台（Self Tax Refund）一律須先線上登錄</b>，且不能領 Global Blue；② <b>羽田機場完全不能領 Global Blue 現金</b>；③ <b>JPrefund 須在出境前先選「機場領現金」</b>；④ PIE VAT 與 Ocean 不支援任何現金退款。另外店家本身也可能不開放領現，結帳前可先亮日文卡問店員。' },
+ { n:8, q:'小額消費（如 ¥5,000）遇到定額手續費划算嗎？', a:'非常不划算！例如 3COINS 每筆定額 ¥320，未稅 ¥5,000 原本可退 ¥500，扣完只剩 ¥180（等於手續費 6.4%）；EDION 定額 ¥210 也是買越多比例越低。小額購物建議同店湊高金額，或優先挑 0% 手續費門市。' },
+ { n:9, q:'買完退稅商品後想退換貨可以嗎？', a:'部分日本免稅店家不受理退換貨，或程序繁瑣容易影響整張免稅單。鞋子、衣服請務必在結帳前先試穿確認尺寸與顏色！' },
+ { n:10, q:'刷機場機台出現「紅燈」怎麼辦？國內線轉國際線在哪辦？', a:'出現<b>紅燈</b>時請把免稅商品與護照帶給現場海關人員檢查；若拒絕檢查等於沒完成確認，會完全拿不到退款。若搭乘國內線轉國際線，請在<b>最後離開日本的國際機場</b>辦理海關確認。' }
 ];
 
 const CURRENCIES = {
@@ -959,7 +1178,8 @@ function defaultData() {
  const fees = {};
  CO.forEach((c, i) => fees[i] = c.defFee);
  return {
-  v3:1, theme:'general', items:[], groups:{}, cur:'TWD', fx:CURRENCIES.TWD.def,
+  v3:1, theme:'general', fontSize:'md', airport:'NRT_T2', checks:{},
+  items:[], groups:{}, cur:'TWD', fx:CURRENCIES.TWD.def,
   fxRates:defaultRates(), fxFetchedAt:0, fxSourceTime:'', fxManual:false,
   fees, thr:5000, defMode:'excl', budget:0, budgetCur:'JPY'
  };
@@ -977,9 +1197,12 @@ function loadData() {
  d.items = Array.isArray(d.items) ? d.items : [];
  d.groups = (d.groups && typeof d.groups === 'object') ? d.groups : {};
  d.fees = (d.fees && typeof d.fees === 'object') ? d.fees : {};
+ d.checks = (d.checks && typeof d.checks === 'object') ? d.checks : {};
  d.fxRates = Object.assign(defaultRates(), (raw.fxRates && typeof raw.fxRates === 'object') ? raw.fxRates : {});
  if (!CURRENCIES[d.cur]) d.cur = 'TWD';
  if (!THEMES[d.theme]) d.theme = 'general';
+ if (!AIRPORTS[d.airport]) d.airport = 'NRT_T2';
+ if (d.fontSize !== 'lg') d.fontSize = 'md';
  if (!raw.v3) {
   const mapCo = c => c === 4 ? 5 : (c === 5 ? 6 : (c >= 0 && c <= 3 ? c : 0));
   d.items.forEach(it => {
@@ -1012,6 +1235,102 @@ function save() {
   toast('⚠️ 本機儲存空間不足，請於「設定」清除收據縮圖或備份', 4000);
   return false;
  }
+}
+
+// ===== Font Size, Airport, Q&A & Checklist =====
+function applyFontSize(sz) {
+ const v = sz === 'lg' ? 'lg' : 'md';
+ document.documentElement.setAttribute('data-font', v);
+ const hf = $('hdrFont');
+ if (hf) hf.textContent = v === 'lg' ? 'Aa+' : 'Aa';
+ const sf = $('setFont');
+ if (sf) sf.value = v;
+}
+function setFontSize(sz) {
+ D.fontSize = sz === 'lg' ? 'lg' : 'md';
+ save();
+ applyFontSize(D.fontSize);
+ toast(D.fontSize === 'lg' ? '已切換為放大字體（Aa+）' : '已切換為標準字體（Aa）');
+}
+function toggleFontSize() { setFontSize(D.fontSize === 'lg' ? 'md' : 'lg'); }
+
+function openJpCard(jp, zh) {
+ $('jpModalMain').textContent = jp;
+ $('jpModalSub').textContent = zh;
+ $('jpModal').classList.add('on');
+}
+
+function renderAirportFocus() {
+ const a = AIRPORTS[D.airport] || AIRPORTS.NRT_T2;
+ const qaSel = $('qaAirport'), setSel = $('setAirport'), pill = $('qaAirportPill'), box = $('airportFocus');
+ if (qaSel) qaSel.value = D.airport;
+ if (setSel) setSel.value = D.airport;
+ if (pill) pill.textContent = a.short;
+ if (box) {
+  box.innerHTML = `<div class="notice ${a.isHnd ? 'warn' : 'info'}" style="margin-top:0">
+   <div><b>📍 ${esc(a.name)}</b></div>
+   <div style="margin-top:4px">• <b>海關確認</b>：${esc(a.customs)}</div>
+   <div style="margin-top:3px">• <b>領現機台</b>：${esc(a.cash)}</div>
+  </div>`;
+ }
+}
+
+function setAirport(code) {
+ if (!AIRPORTS[code]) return;
+ D.airport = code;
+ save();
+ renderAirportFocus();
+ render();
+ toast(`🛫 已設定出境機場：${AIRPORTS[code].short}`);
+}
+
+function renderChecklist() {
+ const body = $('clBody'), prog = $('clProg');
+ if (!body || !prog) return;
+ let total = 0, done = 0;
+ CHECKLIST.forEach(g => g.items.forEach(it => { total++; if (D.checks[it.id]) done++; }));
+ const pct = total ? Math.round(done / total * 100) : 0;
+ prog.innerHTML = `<div class="prog-wrap" style="margin-top:0;margin-bottom:8px">
+  <div class="xs" style="display:flex;justify-content:space-between;font-weight:700;color:var(--txt)">
+   <span>已完成 ${done} / ${total} 項</span><span class="${pct === 100 ? 'ok' : ''}">${pct}%</span>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+ </div>`;
+ body.innerHTML = CHECKLIST.map(g => `
+  <div class="guide-sec">${esc(g.sec)}</div>
+  ${g.items.map(it => {
+   const ck = !!D.checks[it.id];
+   return `<label class="cl-row ${ck ? 'done' : ''} ${it.hot ? 'hot' : ''}">
+    <input type="checkbox" ${ck ? 'checked' : ''} onchange="toggleCheck('${it.id}',this.checked)">
+    <span>${esc(it.txt)}</span>
+   </label>`;
+  }).join('')}
+ `).join('');
+}
+function toggleCheck(id, val) {
+ D.checks[id] = !!val;
+ save();
+ renderChecklist();
+}
+function resetChecklist() {
+ if (!confirm('確定重設全部檢查清單勾選狀態？')) return;
+ D.checks = {};
+ save();
+ renderChecklist();
+ toast('已重設檢查清單');
+}
+
+function renderQaList() {
+ const el = $('qaList');
+ if (!el) return;
+ const q = ($('qaQ')?.value || '').trim().toLowerCase();
+ const list = QA_ITEMS.filter(it => !q || it.q.toLowerCase().includes(q) || it.a.toLowerCase().includes(q));
+ el.innerHTML = list.length ? list.map(it => `
+  <details class="qa-item" ${q ? 'open' : ''}>
+   <summary><span><span class="qa-num">${it.n}</span>${esc(it.q)}</span><span style="color:var(--sub)">▾</span></summary>
+   <div class="qa-a">${it.a}</div>
+  </details>
+ `).join('') : '<div class="sm">找不到相關問題，試試搜尋「託運」、「羽田」、「台幣卡」或「紅燈」。</div>';
 }
 
 // ===== IP Theme & Mascot Interaction =====
@@ -1087,6 +1406,9 @@ $('addPayout').innerHTML = Object.entries(PAYOUTS).map(([k, v]) => `<option valu
 const curOpts = Object.entries(CURRENCIES).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
 $('cur').innerHTML = curOpts;
 $('budgetCur').innerHTML = `<option value="JPY">日圓 (¥)</option>` + curOpts;
+const apOpts = Object.entries(AIRPORTS).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
+$('qaAirport').innerHTML = apOpts;
+$('setAirport').innerHTML = apOpts;
 
 let activePreset = -1;
 let activePresetCat = 'all';
@@ -1770,13 +2092,26 @@ function removeGrpThumb(idx) {
 
 function payoutWarningHtml(g) {
  const msgs = [];
+ const ap = AIRPORTS[D.airport] || AIRPORTS.NRT_T2;
+ if (g.feeMode === 'fixed' && g.tax > 0 && g.feeVal / g.tax >= 0.35) {
+  msgs.push(`<div class="notice warn">⚠️ <b>小額遇到定額手續費</b>：消費稅 ${yen(g.tax)} 扣除定額 ${yen(g.feeVal)} 後實退僅 ${yen(g.refund)}（相當於未稅 ${g.effPctExcl.toFixed(1)}%），建議同店湊高金額再退。</div>`);
+ }
  if (g.payout === 'cash_airport') {
-  if (g.co === 3) msgs.push(`<div class="notice err">🚫 <b>PIE VAT 不提供現金退款</b>！請改退回信用卡／電子帳戶，並留意<b>須當日在店內完成 App 登記</b>。</div>`);
+  if (g.co === 3) msgs.push(`<div class="notice err">🚫 <b>PIE VAT 不提供現金退款</b>！請改退回信用卡／電子帳戶，並留意<b>須當日離店前用 App 送出</b>（離開後不能補辦）。</div>`);
   else if (g.co === 5) msgs.push(`<div class="notice err">🚫 <b>Ocean 不提供現金退款</b>！請透過網頁、LINE 或微信辦理線上退卡（另收轉帳費 0.5%，最低 ¥180）。</div>`);
-  else {
+  else if (g.co === 1 && ap.isHnd) {
+   msgs.push(`<div class="notice err">🚫 <b>Global Blue 在${esc(ap.short)}不能領現金！</b>逛百貨／Yodobashi／Onitsuka 從羽田出境請改選退信用卡（建議日圓卡或 JCB）。</div>`);
+  } else {
    const diff = Math.round(g.refundNoCash - g.refund);
-   msgs.push(`<div class="notice warn">💵 <b>機場領現金提醒</b>：預估加收約 1.1%（約 ${yen(g.cashExtra)}，0% 店家不吸收）；改退日圓卡約可多拿 <b>${yen(diff)}</b>。僅成田 T1/T2 領現機在管制區外，羽田／成田 T3 須出關後領取。</div>`);
-   if (g.co === 2) msgs.push(`<div class="notice warn">⚠️ <b>JPrefund 領現注意</b>：出發前務必先掃碼網頁註冊並指定「機場領現」。</div>`);
+   const locNote = ap.isHnd
+    ? `${ap.short}藍色機台在出境審查後 3 樓（須先登錄）`
+    : (ap.isNrt
+      ? (g.co === 1
+        ? `${ap.short}僅 Cash Japan（出境後 3 樓，上限 10 萬日圓）可領 Global Blue，藍色機台不行`
+        : `${ap.short}：${D.airport === 'NRT_T3' ? 'Cash Japan 出境後 3 樓（無藍色機台）' : '藍色機台在安檢前（須先登錄）；Cash Japan 在出境後 3 樓'}`)
+      : `${ap.short}請先確認機台開放時間`);
+   msgs.push(`<div class="notice warn">💵 <b>${esc(ap.short)}領現提醒</b>：領現約扣退稅額 10%～11%（約 ${yen(g.cashExtra)}）；改退日圓卡約多拿 <b>${yen(diff)}</b>。<br>📍 ${esc(locNote)}</div>`);
+   if (g.co === 2) msgs.push(`<div class="notice warn">⚠️ <b>JPrefund 領現注意</b>：出境前務必先掃碼登錄並點選「機場領現金」。</div>`);
    if (g.co === 4) msgs.push(`<div class="notice warn">⚠️ <b>GTF-Planet 領現限制</b>：僅限成田 T1/T2 大廳、羽田、那霸，且須先註冊選擇領現。</div>`);
   }
  } else if (g.payout === 'cash_city') {
@@ -1784,11 +2119,13 @@ function payoutWarningHtml(g) {
   else if (g.co === 3 || g.co === 5) msgs.push(`<div class="notice err">🚫 <b>${esc(CO[g.co].name)} 不提供現金退款</b>，請改選線上退卡或電子帳戶。</div>`);
   else msgs.push(`<div class="notice warn">⚠️ 此平台通常不提供市區領現，建議改選退卡或機場領現。</div>`);
  } else if (g.payout === 'card' && g.co === 1) {
-  msgs.push(`<div class="notice info">💡 Global Blue 退一般外幣卡匯差較大，建議改綁 <b>JCB 或日圓雙幣扣帳卡</b>（須於離境 3 週內綁卡）。</div>`);
+  msgs.push(`<div class="notice warn">⚠️ <b>Global Blue 退台幣／外幣卡陷阱</b>：換匯常加收 <b>2%～4%＋每筆最多扣 1 歐元</b>！建議改綁本人 <b>JCB 或日圓雙幣卡</b>，且須於離開日本 <b>3 週內</b>設定完成（逾期改寄虛擬預付卡）。</div>`);
+ } else if (g.co === 1) {
+  msgs.push(`<div class="notice info">💡 Global Blue 辦理時請先確認退卡或領現，並於<b>離開日本 3 週內</b>完成收款設定。</div>`);
  } else if (g.co === 0) {
-  msgs.push(`<div class="notice info">💡 J-TaxRefund 掃碼網頁登記（180日內），驗證姓名請輸入「<b>先姓後名</b>」；建議購物當天完成登記！</div>`);
+  msgs.push(`<div class="notice info">💡 J-TaxRefund 購買隔天起 180 天內掃碼網頁登錄，驗證姓名「<b>先姓後名</b>」；建議購物當天辦妥！</div>`);
  } else if (g.co === 3) {
-  msgs.push(`<div class="notice warn">📱 <b>PIE VAT 重要提醒</b>：留意<b>須當日在店內完成 App 登記</b>！不提供現金，另加約 0.3% 轉帳費。</div>`);
+  msgs.push(`<div class="notice warn">📱 <b>PIE VAT 重要提醒</b>：須<b>當天離店前完成 App 送出</b>（離開不能補辦）！不提供現金，另加約 0.3% 轉帳費。</div>`);
  } else if (g.co === 5) {
   msgs.push(`<div class="notice info">💬 Ocean 透過網頁、LINE 或微信辦理（不提供現金，另收轉帳費 0.5%，最低 ¥180）。</div>`);
  }
@@ -2272,6 +2609,10 @@ function importJson(el) {
    localStorage.setItem(K, JSON.stringify(incoming));
    D = loadData();
    applyTheme(D.theme);
+   applyFontSize(D.fontSize);
+   renderAirportFocus();
+   renderChecklist();
+   renderQaList();
    syncSettingsForm();
    render();
    toast(`✔ 已還原 ${D.items.length} 筆紀錄`);
@@ -2320,6 +2661,10 @@ if ('serviceWorker' in navigator) {
 $('conote').textContent = CO[0].note;
 $('addFeeVal').placeholder = `預設 ${D.fees[0]}%`;
 applyTheme(D.theme);
+applyFontSize(D.fontSize);
+renderAirportFocus();
+renderChecklist();
+renderQaList();
 syncSettingsForm();
 render();
 updatePreview();
